@@ -1,3 +1,4 @@
+import { resultView } from "./result";
 import "./style.css";
 import { q, RatioEngine as R, offset, surface } from "./RatioEngine";
 import list from "./content/missions.json";
@@ -364,7 +365,7 @@ function figure() {
       rect(16, 36, width(b), 33, green) +
       rect(16, 124, width(tick), 33, orange) +
       txt(160, 25, scaled(b)) +
-      txt(160, 105, (s.unknownBase ? "？ = " : "") + scaled(tick), 19);
+      txt(160, 105, (s.unknownBase ? "？　" : "") + scaled(tick), 19);
     if (s.unknownBase) {
       const ratio = q(b, g[0]);
       const xx = 16 + offset(q(tick, span).mul(ratio), 288).svg();
@@ -475,7 +476,20 @@ function game() {
                 `<button id="pick${j}" aria-label="${o.tts}"><i style="background:${["#cf6132", "#faac55", "#ffe1a4"][j]}"></i>${kid(o)}</button>`,
             )
             .join("");
-  return `<header>${btn("home")}<b>${m().id}　${s.mode === "cut" || m().id === "3-2" || m().id === "2-3" || (m().id === "1-2" && round === 1) ? "" : label(m().titleKey)}</b>${controls()}</header><article class="${state}"><h2 role="status">${title}</h2>${state === "NAMING" || state === "REAL" ? `<div class="mini">${state === "REAL" ? real() : figure()}</div><p>${state === "REAL" ? label(m().real) : kid(m().naming.text)}</p>${btn("next", state === "REAL" ? "next" : "real")}${state === "REAL" ? btn("map") : ""}` : `<div class="legend">${tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`;
+  const header = `<header>${btn("home")}<b>${m().id}　${s.mode === "cut" || m().id === "3-2" || m().id === "2-3" || (m().id === "1-2" && round === 1) ? "" : label(m().titleKey)}</b>${controls()}</header>`;
+  if (hit || state === "NAMING") {
+    const naming = state === "NAMING";
+    const example =
+      pour() && !discrete() && !R.judge(actual(r, tick), rat(goals(r)[0]));
+    return (
+      header +
+      `<article class="${state}"><h2 role="status">${title}</h2>${resultView(m(), r, naming, example)}${naming ? '<p class="naming">' + kid(m().naming.text) + "</p>" + btn("next", "real") : action}</article>`
+    );
+  }
+  return (
+    header +
+    `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p>${btn("next")}${btn("map")}` : `<div class="legend">${tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
+  );
 }
 function plain(el: Element) {
   const node = el.cloneNode(true) as Element;
@@ -586,11 +600,12 @@ function render() {
         m().id === "1-2" && round === 1 ? word("decimal") : r.instruction,
       );
     if (setup().label) say(".legend", setup().label);
-    if (state === "NAMING") say(".mini+p", m().naming.text);
+    if (state === "NAMING") say(".naming", m().naming.text);
     r.bubble?.forEach((k, j) => say(".line:nth-of-type(" + (j + 1) + ")", k));
   }
   root.tabIndex = -1;
   root.focus({ preventScroll: true });
+  if (!adult && state !== "DRAGGING") window.scrollTo(0, 0);
 }
 function describe() {
   const el = root.querySelector("[role=slider]");
@@ -688,7 +703,7 @@ function judge() {
     root.querySelector("#figure svg")?.insertAdjacentHTML("beforeend", ghost());
   if (ok && !pour() && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     root
-      .querySelector("#figure")
+      .querySelector(".solution svg")
       ?.animate([{ transform: "scale(.98)" }, { transform: "scale(1)" }], 150);
 }
 let active = -1,
@@ -854,7 +869,7 @@ root.onclick = (e) => {
         const u = new SpeechSynthesisUtterance(
           [
             ...root.querySelectorAll(
-              "h1,h2,.legend,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
+              "h1,h2,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
             ),
           ]
             .map(

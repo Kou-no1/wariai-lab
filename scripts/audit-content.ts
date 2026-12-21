@@ -54,3 +54,19 @@ for (const m of ms) {
       : m.kind === "stretch" && t.d === 1n && m.tolerance === "0",
   );
 }
+import { buildFormula } from "../src/formula";
+for (const m of ms)
+  for (const r of m.rounds) {
+    const z = buildFormula(m, r);
+    assert(
+      count(z.why) > 0 && count(z.why) <= 25,
+      m.id + " result explanation " + z.why,
+    );
+    assert(
+      z.formula
+        .split("\n")
+        .every((line) => count(line) > 0 && count(line) <= 32),
+      m.id + " formula",
+    );
+  }
+console.log("formula and result budgets OK");

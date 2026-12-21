@@ -64,3 +64,20 @@ export function q(
 export const offset = (r: RatioEngine, length: number) => r.mul(q(length));
 export const surface = (r: RatioEngine, bottom: number, height: number) =>
   q(bottom).sub(offset(r, height));
+
+// Exact long division. A non-terminating expansion stays a reduced fraction.
+export function exact(x: RatioEngine) {
+  let d = x.d;
+  for (const f of [2n, 5n]) while (d % f === 0n) d /= f;
+  if (d !== 1n) return x.n + "/" + x.d;
+  const n = x.n < 0n ? -x.n : x.n;
+  let rest = n % x.d,
+    out = (x.n < 0n ? "−" : "") + String(n / x.d);
+  if (rest) out += ".";
+  while (rest) {
+    rest *= 10n;
+    out += String(rest / x.d);
+    rest %= x.d;
+  }
+  return out;
+}

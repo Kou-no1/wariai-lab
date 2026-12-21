@@ -8,6 +8,9 @@ try {
   for (const suffix of [
     "",
     "?m=1-1&mode=teacher",
+    "?m=1-3",
+    "?m=3-1",
+    "?m=3-2",
     "?m=5-3",
     "?m=5-3&mode=teacher",
   ]) {
@@ -17,6 +20,10 @@ try {
       });
       const errors = [],
         assets = [];
+      const icons = ["favicon.svg", "apple-touch-icon.png"];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("requestfailed", (r) => errors.push(r.url()));
       const entries = [
@@ -25,6 +32,7 @@ try {
         "http://manabitane.jp/wariai-lab/" + suffix,
       ];
       page.on("request", (r) => {
+        if (icons.some((name) => site + name === r.url())) return;
         if (
           r.resourceType() === "document" &&
           r.frame() === page.mainFrame() &&
@@ -71,11 +79,24 @@ try {
           );
           console.log(a.status(), file);
         }
+        if (!suffix)
+          for (const [j, name] of icons.entries()) {
+            const href = await page
+              .locator('link[rel="' + (j ? "apple-touch-icon" : "icon") + '"]')
+              .getAttribute("href");
+            assert.equal(href, "./" + name);
+            const res = await page.request.get(site + name);
+            assert.equal(res.status(), 200);
+            assert.ok(
+              (await res.body()).equals(await readFile("dist/" + name)),
+            );
+            console.log(name, res.status(), "matches deployed build");
+          }
         if (!suffix) {
           await page.locator("#stretch").click({ timeout: 5000 });
         }
         const body = await page.locator("main").innerText();
-        assert.ok(body.includes(suffix.startsWith("?m=5-3") ? "5-3" : "1-1"));
+        assert.ok(body.includes(new URL(url).searchParams.get("m") ?? "1-1"));
         assert.equal(body.includes("せんせい"), suffix.includes("teacher"));
         if (suffix.startsWith("?m=5-3"))
           await page.locator("#pick1").click({ timeout: 5000 });
@@ -84,7 +105,32 @@ try {
           await page.locator("#figure").getAttribute("role"),
           "slider",
         );
+        if (["?m=1-3", "?m=3-1", "?m=3-2"].includes(suffix)) {
+          const f = page.locator("#figure");
+          await f.press("Home");
+          if (suffix === "?m=1-3")
+            await f.evaluate((el) => {
+              const b = el.getBoundingClientRect();
+              for (const type of ["pointerdown", "pointerup"])
+                el.dispatchEvent(
+                  new PointerEvent(type, {
+                    pointerId: 1,
+                    bubbles: true,
+                    clientX: b.left + b.width * 0.7,
+                    clientY: b.top + (b.width * 105) / 320,
+                  }),
+                );
+            });
+          else
+            for (let k = 0; k < (suffix === "?m=3-1" ? 12 : 7); k++)
+              await f.press("ArrowRight");
+          await page.locator("#check").click({ timeout: 3000 });
+          await page.locator("summary").click({ timeout: 3000 });
+          assert.ok((await page.locator("header").boundingBox()).y >= 0);
+          console.log(await page.locator(".formula").innerText());
+        }
         assert.deepEqual(errors, []);
+        console.log("console errors 0, HTTP errors 0");
         console.log(
           "PASS",
           url,

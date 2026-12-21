@@ -402,3 +402,88 @@ details {
     word-break: auto-phrase;
   }
 }
+html,
+body {
+  min-height: 100%;
+  overflow-y: visible;
+}
+main {
+  padding: clamp(10px, 2vh, 16px) 12px 30px;
+  min-height: 100svh;
+}
+header {
+  align-items: center;
+  min-height: 54px;
+}
+header b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article.PERFECT,
+article.NAMING,
+article.REAL {
+  margin-top: 12px;
+  padding: 12px 12px 18px;
+}
+:is(.PERFECT, .NAMING, .REAL) h2 {
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+.solution svg {
+  max-width: 440px;
+  margin: auto;
+  max-height: 30svh;
+}
+.formula {
+  font-size: clamp(18px, 4.8vw, 24px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  background: #fff;
+  border-radius: 14px;
+  padding: 7px 4px;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.why {
+  margin: 6px 0;
+  font-size: clamp(15px, 3.9vw, 18px);
+  text-wrap: balance;
+}
+.solution details {
+  padding: 0 8px;
+  margin: 6px 0;
+  background: #ffffffb0;
+  text-align: center;
+  font-size: 16px;
+}
+.solution summary {
+  padding: 11px 0;
+  cursor: pointer;
+}
+.solution details[open] {
+  padding-bottom: 10px;
+}
+.NAMING .naming,
+.REAL p {
+  margin: 10px auto 5px;
+  line-height: 1.7;
+  max-width: 27em;
+}
+.PERFECT #next,
+.NAMING #next {
+  margin-top: 6px;
+}
+@media (max-height: 730px) {
+  .solution svg {
+    max-height: 26svh;
+  }
+  .REAL .mini {
+    max-width: 290px;
+  }
+  article {
+    margin-top: 10px;
+  }
+  .NAMING p {
+    font-size: 16px;
+  }
+}

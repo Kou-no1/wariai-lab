@@ -112,3 +112,33 @@ it("all cup recipes, starting amounts and anticipated errors fit each cup", () =
       });
     }
 });
+import { buildFormula } from "../src/formula";
+import { exact } from "../src/RatioEngine";
+const formula = (id: string, j: number) => {
+  const m = list.find((x) => x.id === id)!;
+  return buildFormula(m, m.rounds[j]).formula.replaceAll("\n", " ");
+};
+it("formula results and recurring decimals", () => {
+  expect(exact(q(1, 3))).toBe("1/3");
+  expect(exact(q(29, 100))).toBe("0.29");
+  expect(formula("1-3", 0)).toBe("100 ÷ 200 ＝ 0.5 200 ÷ 400 ＝ 0.5");
+  expect(formula("3-1", 2)).toBe("150 × 1.2 ＝ 180");
+  expect(formula("3-2", 0)).toBe("1000 × 0.7 ＝ 700");
+  expect(formula("3-4", 0)).toBe("1000 × 0.8 × 0.9 ＝ 720");
+  expect(formula("4-3", 1)).toBe("50 ÷ (2 ＋ 3) ＝ 10 → 20 と 30");
+  expect(formula("5-1", 2)).toBe("0.8x ＝ 640 → x ＝ 640 ÷ 0.8 ＝ 800");
+  expect(formula("5-3", 1)).toBe("0.1 × 75 ＋ 0.3 × 225 ＝ 75 75 ÷ 300 ＝ 25%");
+  expect(formula("5-4", 1)).toBe("1000 × (1 − 0.1)² ＝ 1000 × 0.81 ＝ 810");
+});
+for (const m of list)
+  it(m.id + " all result diagrams", () => {
+    for (const r of m.rounds) {
+      const z = buildFormula(m, r);
+      expect(z.formula).not.toMatch(/NaN|undefined|Infinity/);
+      expect(z.steps.length).toBeGreaterThanOrEqual(2);
+      if (m.play === "pour")
+        for (const g of z.glasses)
+          expect(g.juice.add(g.water).sub(g.capacity).n <= 0n).toBe(true);
+      else expect(z.bars.length).toBeGreaterThanOrEqual(2);
+    }
+  });

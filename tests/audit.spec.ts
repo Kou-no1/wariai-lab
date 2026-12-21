@@ -3,7 +3,22 @@ import ms from "../src/content/missions.json" with { type: "json" };
 test("full path", async ({ page: p }, info) => {
   test.setTimeout(120000);
   const external: string[] = [];
+  p.on("console", (m) => {
+    if (m.type() === "error") external.push(m.text());
+  });
+  p.on("pageerror", (e) => external.push(e.message));
+  p.on("response", (r) => {
+    if (r.status() >= 400) external.push(r.url());
+  });
+
   p.on("request", (r) => {
+    if (
+      new URL(r.url()).origin === info.project.use.baseURL &&
+      ["/favicon.svg", "/apple-touch-icon.png"].includes(
+        new URL(r.url()).pathname,
+      )
+    )
+      return;
     if (
       new URL(r.url()).origin !== info.project.use.baseURL ||
       !["document", "stylesheet", "script"].includes(r.resourceType())
@@ -31,6 +46,34 @@ test("full path", async ({ page: p }, info) => {
           })
           .map((e) => e.outerHTML),
       ),
+    ).toEqual([]);
+    expect(
+      await p.evaluate(() => {
+        const errors: string[] = [];
+        for (const el of document.querySelectorAll(
+          "header, header button,article,article button,summary,.formula,.solution, .why",
+        )) {
+          const r = el.getBoundingClientRect();
+          if (
+            r.left < 0 ||
+            r.right > innerWidth + 0.5 ||
+            r.top < -0.5 ||
+            r.bottom > document.documentElement.scrollHeight + 1 ||
+            (el.closest("header") && r.bottom > innerHeight)
+          )
+            errors.push(el.tagName + ":" + r.top);
+        }
+        for (const g of document.querySelectorAll(".vessel")) {
+          const t = g.querySelector("text")!,
+            b = g.querySelector("rect")!;
+          if (
+            +t.getAttribute("x")! !==
+            +b.getAttribute("x")! + +b.getAttribute("width")! / 2
+          )
+            errors.push("misaligned");
+        }
+        return errors;
+      }),
     ).toEqual([]);
     if (name)
       await p.screenshot({
@@ -83,6 +126,7 @@ test("full path", async ({ page: p }, info) => {
         await click("pick0");
       }
       await expect(p.locator("input")).toHaveCount(0);
+      await expect(p.locator(".formula,details")).toHaveCount(0);
       const g = [r.target.value].flat(2) as number[];
       if (
         j === 0 &&
@@ -146,9 +190,27 @@ test("full path", async ({ page: p }, info) => {
         await expect(p.locator(".answer")).toContainText(
           r.predict.options[r.predict.correct].display,
         );
-      await audit();
+      await expect(p.locator(".formula")).toBeVisible();
+      await expect(p.locator(".solution svg")).toBeVisible();
+      if (m.play === "pour")
+        await expect(p.locator(".vessel").first()).toBeVisible();
+      else
+        expect(
+          await p
+            .locator(".reference")
+            .evaluate((el) => el.getBoundingClientRect().height),
+        ).toBeGreaterThan(50);
+      await audit(m.id + "-perfect-" + (j + 1));
+      await p
+        .locator(".solution summary")
+        .evaluate((el) => (el as HTMLElement).click());
+      await expect(p.locator("details[open] div").first()).toBeVisible();
+      await audit(m.id === "3-2" && !j ? "3-2-details" : "");
+      await p.locator("#next").scrollIntoViewIfNeeded();
+      await expect(p.locator("#next")).toBeInViewport({ ratio: 0.99 });
       await click("next");
     }
+    await expect(p.locator(".NAMING .formula")).toBeVisible();
     await audit(m.id + "-naming");
     await click("next");
     await audit(m.id + "-real");
@@ -295,5 +357,21 @@ test("5-3 complementary pitchers", async ({ page: p }) => {
     expect(
       Math.abs(Number(await b.getAttribute("aria-valuenow")) - expected),
     ).toBeLessThan(10);
+  }
+});
+test("relative icons return 200", async ({ page }) => {
+  await page.goto("/");
+  for (const [rel, file] of [
+    ["icon", "favicon.svg"],
+    ["apple-touch-icon", "apple-touch-icon.png"],
+  ]) {
+    const path = await page
+      .locator('link[rel="' + rel + '"]')
+      .getAttribute("href");
+    expect(path).toBe("./" + file);
+    const res = await page.request.get(new URL(path!, page.url()).href);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/");
+    console.log(file, res.status());
   }
 });

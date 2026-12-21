@@ -61,3 +61,15 @@ for (const m of ms) {
   );
 }
 console.log("audit-missions OK", ms.length);
+import { buildFormula } from "../src/formula";
+for (const m of ms)
+  for (const r of m.rounds) {
+    const { steps } = buildFormula(m, r);
+    assert(
+      steps.length >= 2 &&
+        steps.length <= 3 &&
+        steps.every((s) => count(s) > 0 && count(s) <= 32),
+      m.id + " details",
+    );
+  }
+console.log("optional steps OK");

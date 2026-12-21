@@ -257,12 +257,12 @@
           "cups": [
             {
               "role": "sample",
-              "capacity": 100,
+              "capacity": 200,
               "concentration": 0.5
             },
             {
               "role": "mine",
-              "capacity": 200
+              "capacity": 400
             }
           ]
         },
@@ -286,12 +286,12 @@
           "cups": [
             {
               "role": "sample",
-              "capacity": 100,
+              "capacity": 200,
               "concentration": 0.5
             },
             {
               "role": "mine",
-              "capacity": 200
+              "capacity": 400
             }
           ]
         },
@@ -327,12 +327,12 @@
           "cups": [
             {
               "role": "sample",
-              "capacity": 100,
+              "capacity": 200,
               "concentration": 0.5
             },
             {
               "role": "mine",
-              "capacity": 200
+              "capacity": 400
             }
           ]
         },
