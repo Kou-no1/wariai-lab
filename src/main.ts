@@ -1,3 +1,8 @@
+import { Bridge, problems, mark } from "./word";
+import { wordView } from "./bridge";
+import "./bridge.css";
+let bridge: Bridge | undefined;
+let solved: string[] = [];
 import { increment, quantize, initial, step, scene } from "./play";
 import { resultView } from "./result";
 import "./style.css";
@@ -16,6 +21,8 @@ try {
   const p = JSON.parse(localStorage.getItem(key) || "{}");
   if (Array.isArray(p.done))
     cleared = list.filter((x) => p.done.includes(x.id)).map((x) => x.id);
+  if (Array.isArray(p.words))
+    solved = problems.filter((x) => p.words.includes(x.id)).map((x) => x.id);
   ruby = p.ruby !== false;
   sound = p.sound !== false;
 } catch {
@@ -24,7 +31,10 @@ try {
 function save() {
   if (!teacher)
     try {
-      localStorage.setItem(key, JSON.stringify({ done: cleared, ruby, sound }));
+      localStorage.setItem(
+        key,
+        JSON.stringify({ done: cleared, words: solved, ruby, sound }),
+      );
     } catch {
       failed = true;
     }
@@ -94,17 +104,14 @@ function beep(win = false) {
 }
 const controls = () =>
   btn("mute", "mute", `aria-pressed="${sound}"`) +
-  (window.speechSynthesis
-    ?.getVoices()
-    .some((v) => v.localService && v.lang.startsWith("ja"))
-    ? btn("read")
-    : "");
+  (window.speechSynthesis ? btn("read") : "");
 function top() {
   return `<div class="mascot">${seed}</div><h1>${label("brand")}</h1><p>${label("catch")}</p><section>${btn("pour", "pour", "", svg(cup(q(3, 5), 99, 122, 162)))}${btn("stretch", "stretch", cleared.length ? "" : 'class="glow"', svg(tape(4, 34, 10, "#45bba9") + tape(8, 130, 10, "#ffad52")))}</section><footer>${btn("adult", "adult", 'aria-description="' + word("gate").tts + '"')}</footer>`;
 }
 import {
   actual,
   evaluate,
+  divisions,
   correctTicks,
   goals,
   mixed,
@@ -148,7 +155,8 @@ function resetRound() {
   amounts = initial(data());
   state = ask() ? "PREDICT" : "IDLE";
 }
-function start(j: number) {
+function start(j: number, asWord = false) {
+  bridge = asWord && j >= 0 ? new Bridge(problems[j]) : undefined;
   i = j;
   round = bubbles = 0;
   adult = confirming = false;
@@ -223,6 +231,26 @@ function figure() {
     a = score(),
     arrow = a.low ? "▲" : "▼";
   let art = "";
+  const count = divisions(m().id, r);
+  const marks = (
+    x: number,
+    y: number,
+    w: number | R,
+    h: number,
+    vertical = false,
+  ) =>
+    '<g class="marks" data-parts="' +
+    count +
+    '">' +
+    Array.from({ length: count - 1 }, (_, k) => {
+      const pos = q(k + 1, count)
+        .mul(vertical ? q(h) : typeof w === "number" ? q(w) : w)
+        .svg();
+      return vertical
+        ? rect(x, y + pos, 8, 1.2, "#29536a")
+        : rect(x + pos - 0.6, y, 1.2, h, "#29536a");
+    }).join("") +
+    "</g>";
   if (discrete()) {
     const samples = s.cups!.filter((c) => c.role === "sample");
     samples.forEach((c, j) => {
@@ -236,6 +264,7 @@ function figure() {
         rect(x - 38, 42, 76, 114, "#e1ebef") +
         rect(x - 38, 156 - height(u + w), 76, height(w), blue) +
         rect(x - 38, 156 - height(u), 76, height(u), orange) +
+        marks(x - 38, 42, 76, 114, true) +
         txt(x, 181, u + " : " + w, 18);
       if (bad && Math.floor(a.wrong / 2) === j) {
         const y = 156 - height(g[j * 2] + (a.wrong % 2 ? g[j * 2 + 1] : 0));
@@ -297,6 +326,15 @@ function figure() {
           line(210, y, 222, y);
       }
     }
+    if (mixed(r))
+      art += marks(30, 65, 0, 120, true) + marks(213, 65, 0, 120, true);
+    else if (m().stage === 1)
+      art +=
+        m().id === "1-4"
+          ? marks(10, 35, 0, 150, true) +
+            [150, 205, 260].map((x) => marks(x, 65, 0, h, true)).join("")
+          : marks(30, 65, 0, 120, true) + marks(170, 25, 0, h, true);
+    else art += marks(107, 25, 0, h, true);
     if (bad) {
       const y = surface(
         mixed(r) ? q(3, 10).sub(rat(g[0])).mul(q(5)) : rat(g[0]),
@@ -326,6 +364,7 @@ function figure() {
         txt(263, 31 + 44 * j, num(price.mul(z)) + "円", 14);
     });
     art +=
+      marks(16, 10, 193, 31) +
       rect(16, 166, 288, 9, "#cedee4") +
       `<circle cx="${16 + offset(q(tick, max()), 288).svg()}" cy="170" r="14" fill="#10645a"/>` +
       txt(160, 206, num(q(tick).mul(rat(s.knob.step)).mul(q(100))) + "%");
@@ -352,18 +391,23 @@ function figure() {
   if (m().stage === 1) {
     art =
       tape(b, 32, max(), green) +
+      marks(16, 32, width(b), 44) +
       `<g class="${idle && i === 0 && !round && !cleared.length ? "pulse" : ""}">` +
       tape(tick, 127, max(), orange) +
+      Array.from({ length: Math.max(0, tick - 1) }, (_, j) =>
+        rect(15.4 + width(j + 1), 127, 1.2, 44, "#29536a"),
+      ).join("") +
       "</g>" +
-      txt(160, 22, i === 0 ? "×2" : "½", 21);
+      txt(160, 22, i === 0 ? "×2" : round === 1 ? "0.5ばい" : "½", 21);
     const piece = i === 0 ? b : b / 2;
-    for (let j = 0; j < (i === 0 ? 2 : 1); j++)
-      art += `<rect x="${16 + j * width(piece)}" y="121" width="${width(piece)}" height="56" rx="7" fill="#24887b" fill-opacity=".13" stroke="#317c79" stroke-dasharray="5 4"/>`;
+    for (let j = 0; j < (i === 0 ? 2 : round === 1 ? 0 : 1); j++)
+      art += `<rect x="${19 + j * width(piece)}" y="119" width="${width(piece) - 6}" height="50" rx="7" fill="#24887b" fill-opacity=".13" stroke="#317c79" stroke-dasharray="5 4"/>`;
   } else if (s.compareTape) {
     const y = offset(q(tick).mul(q(s.compareTape, b)).div(q(span)), 288).svg();
     art =
       rect(16, 40, width(tick), 34, green) +
       rect(16, 115, y, 34, orange) +
+      marks(16, 40, offset(q(tick, span), 288), 34) +
       txt(95, 29, b + " → " + num(q(tick, 40))) +
       txt(
         119,
@@ -382,6 +426,7 @@ function figure() {
     art =
       rect(16, 88, 288, 48, green) +
       rect(16, 88, width(tick), 48, orange) +
+      marks(16, 88, 288, 48) +
       txt(160, 35, tick + " : " + (b - tick), 23) +
       line(x, 66, x, 158) +
       txt(x, 79, "✂", 28);
@@ -391,6 +436,7 @@ function figure() {
     art =
       rect(16, 36, width(b), 33, green) +
       rect(16, 124, width(tick), 33, orange) +
+      marks(16, 36, offset(q(b, span), 288), 33) +
       txt(160, 25, scaled(b)) +
       txt(160, 105, scaled(tick), 19);
   }
@@ -409,8 +455,9 @@ function guide(t: number, b: number, span: number, hit: boolean) {
     now = q(t).mul(rate),
     p = 16 + width(now);
   const aligned = now.sub(q(b)).n === 0n;
-  const ticks = Array.from({ length: 11 }, (_, j) =>
-    rect(15.4 + width(q(t * j, 10)), 118, 1.2, 32, "#8b5024"),
+  const parts = divisions(m().id, data());
+  const ticks = Array.from({ length: parts + 1 }, (_, j) =>
+    rect(15.4 + width(q(t * j, parts)), 118, 1.2, 32, "#8b5024"),
   ).join("");
   return svg(
     rect(16, 37, a - 16, 32, green) +
@@ -441,9 +488,14 @@ function guide(t: number, b: number, span: number, hit: boolean) {
 }
 function real() {
   const drawings = [
-    '<path d="M65 56Q160 272 255 56" fill="none" stroke="#229483" stroke-width="8"/>' +
-      rect(55, 26, 15, 45, orange) +
-      rect(249, 26, 15, 45, orange),
+    [1, 2]
+      .map(
+        (k, j) =>
+          `<g transform="translate(${160 - 64 * k},${25 + j * 76}) scale(${k})"><path d="M0 0Q64 72 128 0" stroke="#25856b" stroke-width="4" fill="none"/><path d="M0 0l-6 -10M128 0l6 -10" stroke="#dd7226" stroke-linecap="round" stroke-width="7"/></g>`,
+      )
+      .join("") +
+      txt(160, 24, "1") +
+      txt(160, 116, "2ばい"),
     '<circle cx="160" cy="100" r="76" fill="#ffd276" stroke="#db9047" stroke-width="7"/>' +
       [120, 200]
         .map((x) =>
@@ -541,12 +593,12 @@ function game() {
 
     return (
       header +
-      `<article class="${state}"><h2 role="status">${title}</h2>${resultView(m(), r, naming, s.unknownBase ? guide(goals(r)[0], base(), max(), true) : "")}${naming ? '<p class="naming">' + kid(m().naming.text) + "</p>" + btn("next", "real") : action}</article>`
+      `<article class="${state}"><h2 role="status">${title}</h2>${resultView(m(), r, naming, s.unknownBase ? guide(goals(r)[0], base(), max(), true) : "")}${naming ? '<p class="naming">' + kid(m().naming.text).replace("「〜ばい」と", '<span style="white-space:nowrap">「〜ばい」と</span>') + "</p>" + btn("next", "real") : action}</article>`
     );
   }
   return (
     header +
-    `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p>${btn("next")}${btn("map")}` : `<div class="legend">${play ? `<span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" fill="#ffcf74" stroke="#20485a" stroke-width="2"/></svg>${badge}</span>` : tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
+    `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p><button class="challenge" id="word-${i}">もんだいに ちょうせん</button>${btn("next")}${btn("map")}` : `<div class="legend">${play ? `<span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" fill="#ffcf74" stroke="#20485a" stroke-width="2"/></svg>${badge}</span>` : tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
   );
 }
 function plain(el: Element) {
@@ -588,16 +640,9 @@ function garden() {
     pots +
     '</div><div class="directory">' +
     list
-      .map((x, j) =>
-        btn(
-          "go" + j,
-          x.titleKey,
-          "",
-          "<small>" +
-            x.id +
-            (cleared.includes(x.id) ? " ✓ " : " ") +
-            "</small>",
-        ),
+      .map(
+        (x, j) =>
+          `<div class="pair"><button id="go${j}">${x.id} ${label(x.titleKey)}<br>あそぶ ${cleared.includes(x.id) ? "✓" : ""}</button><button class="challenge" aria-label="${x.id} もんだい ${solved.includes(x.id) ? "クリア" : ""}" id="word-${j}">もんだい ${solved.includes(x.id) ? "✓" : ""}</button></div>`,
       )
       .join("") +
     "</div>"
@@ -644,10 +689,16 @@ function render() {
         ? garden()
         : i < 0
           ? top()
-          : game());
+          : bridge
+            ? `<header>${btn("home")}<b>${m().id}　もんだい</b>${controls()}</header>` +
+              wordView(bridge, ruby)
+            : game());
+  root
+    .querySelectorAll<HTMLButtonElement>("button:not([aria-label])")
+    .forEach((el) => el.setAttribute("aria-label", plain(el) || ""));
   root.dataset.state = state;
   describe();
-  if (!adult && i >= 0) {
+  if (!adult && i >= 0 && !bridge) {
     const r = data();
     const say = (selector: string, k?: Kid) => {
       if (k) root.querySelector(selector)?.setAttribute("aria-label", k.tts);
@@ -658,7 +709,7 @@ function render() {
   }
   root.tabIndex = -1;
   root.focus({ preventScroll: true });
-  if (!adult && state !== "DRAGGING") window.scrollTo(0, 0);
+  if (!adult && !bridge && state !== "DRAGGING") window.scrollTo(0, 0);
 }
 function describe() {
   const el = root.querySelector("[role=slider]");
@@ -890,6 +941,35 @@ root.onclick = (e) => {
   const b = (e.target as Element).closest("button");
   if (!b) return;
   const id = b.id;
+  if (id.startsWith("word-")) {
+    start(Number(id.slice(5)), true);
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (bridge && b.dataset.act) {
+    const old = bridge.stage,
+      act = b.dataset.act;
+    bridge.act(act, b.dataset.value);
+    if (bridge.stage === 5 && old !== 5) {
+      solved = mark(solved, m().id);
+      save();
+    }
+    beep(bridge.stage > old);
+    render();
+    if (old !== bridge.stage) window.scrollTo(0, 0);
+    else if (bridge.message)
+      root.querySelector(".feedback")?.scrollIntoView({ block: "nearest" });
+    else if (act === "slot" && bridge.placed.length === 3)
+      root.querySelector(".conversion")?.scrollIntoView({ block: "nearest" });
+    else
+      Array.from(root.querySelectorAll<HTMLButtonElement>("[data-act]"))
+        .find(
+          (el) =>
+            el.dataset.act === act && el.dataset.value === b.dataset.value,
+        )
+        ?.focus({ preventScroll: true });
+    return;
+  }
   if (id.startsWith("pick")) {
     prediction = id.slice(4);
     state = "IDLE";
@@ -952,7 +1032,7 @@ root.onclick = (e) => {
         const u = new SpeechSynthesisUtterance(
           [
             ...root.querySelectorAll(
-              "h1,h2,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
+              "h1,h2,.prompt,.feedback,.guide,.rack,output,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
             ),
           ]
             .map(
@@ -990,6 +1070,7 @@ root.onclick = (e) => {
           failed = true;
         }
         cleared = [];
+        solved = [];
         ruby = sound = true;
         start(-1);
       }
@@ -1020,4 +1101,4 @@ root.onclick = (e) => {
   }
   render();
 };
-start(i);
+start(i, params.get("mode") === "word");

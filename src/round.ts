@@ -105,3 +105,14 @@ export function correctTicks(r: Round, checkpoint: number, max: number) {
   }
   throw Error("Target is outside the input grid");
 }
+
+// Number of intervals in one reference length, shared by play and results.
+export function divisions(id: string, r: Round) {
+  const s = r.setup;
+  if (s.pourUnit === "cup")
+    return s.cups!.find((c) => c.role === "mine")!.capacity!;
+  if (id.startsWith("1-")) return s.baseTape ?? 2;
+  if (s.mode === "cut")
+    return s.label!.display.split(":").reduce((n, v) => n + Number(v), 0);
+  return 10;
+}

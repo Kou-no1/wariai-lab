@@ -203,3 +203,95 @@ it("every target is reachable on its new grid", () => {
       });
     }
 });
+import {
+  Bridge,
+  problems,
+  correct,
+  mark,
+  solve,
+  feedback,
+  judgeFormula,
+} from "../src/word";
+it("ribbon lengths and decimal half", () => {
+  expect(
+    list.slice(0, 2).map((m) => m.rounds.map((r: Round) => r.setup.baseTape)),
+  ).toEqual([
+    [4, 6, 5],
+    [8, 6, 10],
+  ]);
+  expect(formula("1-2", 1)).toBe("1 × 0.5 ＝ 0.5");
+});
+for (const m of list)
+  it(m.id + " result scale matches play units", () => {
+    for (const r of m.rounds as Round[]) {
+      const z = buildFormula(m, r);
+      const s = r.setup;
+      if (s.cups) {
+        z.glasses.forEach((g) =>
+          expect(g.parts).toBe(
+            s.pourUnit === "cup"
+              ? s.cups!.find((c) => c.role === "mine")!.capacity
+              : m.stage === 1
+                ? 2
+                : 10,
+          ),
+        );
+      } else {
+        expect(z.parts).toBe(
+          m.stage === 1
+            ? s.baseTape
+            : s.mode === "cut"
+              ? s.label!.display.split(":").reduce((n, v) => n + Number(v), 0)
+              : 10,
+        );
+        if (m.stage === 1)
+          for (const naming of [true, false]) {
+            const html = resultView(m, r, naming);
+            expect(html.match(/division row0/g)?.length).toBe(s.baseTape! + 1);
+            expect(html.match(/division row1/g)?.length).toBe(goals(r)[0] + 1);
+            expect(html).toContain(s.baseTape + "めもり");
+          }
+      }
+    }
+  });
+for (const p of problems)
+  it(p.id + " word states, alternatives, mistakes, progress", () => {
+    const b = new Bridge(p);
+    for (const stage of [1, 2]) {
+      expect(b.stage).toBe(stage);
+      b.act("token", "0");
+      b.act("slot", String((p.roles[0] + 1) % 3));
+      expect(b.placed).toHaveLength(0);
+      for (const k of [2, 0, 1]) {
+        b.act("token", String(k));
+        b.act("slot", String(p.roles[k]));
+      }
+    }
+    for (const _ of p.conversion) b.act("convert");
+    expect(b.stage).toBe(3);
+    p.wrong.forEach((e, k) => {
+      b.act("clear");
+      e.formula.split(" ").forEach((t) => b.act("card", t));
+      b.act("test");
+      expect(b.error).toBe(k);
+      expect(b.message).toBe(e.hint);
+      expect(feedback(p, k).value).toEqual(R.parse(e.value));
+    });
+    for (const f of [p.formula, ...p.equivalentFormulas]) {
+      expect(judgeFormula(p, f)).toBe(-1);
+      expect(solve(f)).toEqual(R.parse(p.answer));
+    }
+    b.act("clear");
+    p.formula.split(" ").forEach((t) => b.act("card", t));
+    b.act("test");
+    expect(b.stage).toBe(4);
+    expect(correct(p, "1/0", p.units[0])).toBe(false);
+    for (const k of p.id === "4-4" ? "3/2" : p.answer) b.act("key", k);
+    b.act("unit", p.units[1]);
+    b.act("finish");
+    expect(b.stage).toBe(4);
+    b.act("unit", p.units[0]);
+    b.act("finish");
+    expect(b.stage).toBe(5);
+    expect(mark([p.id], p.id)).toEqual([p.id]);
+  });

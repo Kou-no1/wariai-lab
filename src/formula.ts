@@ -1,5 +1,5 @@
 import { RatioEngine as R, q, exact as f } from "./RatioEngine";
-import { type Round, rat, goals, actual } from "./round";
+import { divisions, type Round, rat, goals, actual } from "./round";
 export type Mission = { id: string; max: number };
 export type Bar = { name: string; amount: R };
 export type Glass = {
@@ -33,7 +33,7 @@ export function buildFormula(m: Mission, r: Round) {
   const bars: Bar[] = [],
     glasses: Glass[] = [];
   let ref = base,
-    parts = 10,
+    parts = divisions(m.id, r),
     change = "",
     cut = false;
   const bar = (name: string, amount: R) => bars.push({ name, amount });
@@ -73,7 +73,7 @@ export function buildFormula(m: Mission, r: Round) {
         q(cup.capacity!),
         a,
         b,
-        cup.capacity!,
+        parts,
         f(a) + "：" + f(b) + " 杯",
       );
     });
@@ -86,7 +86,7 @@ export function buildFormula(m: Mission, r: Round) {
         capacity: q(mine[0].capacity!),
         juice: a,
         water: b,
-        parts: mine[0].capacity!,
+        parts,
         caption: f(a) + "：" + f(b) + " 杯",
       });
     if (m.id === "4-4") {
@@ -168,7 +168,7 @@ export function buildFormula(m: Mission, r: Round) {
         cap,
         a,
         cap.sub(a),
-        m.id.startsWith("1") ? 2 : 10,
+        parts,
         f(a) + "mL",
       );
     });
@@ -241,7 +241,7 @@ export function buildFormula(m: Mission, r: Round) {
       b = q(ratio.d),
       n = a.add(b),
       piece = base.div(n);
-    parts = Number(n.n);
+
     cut = true;
     bar("全体", base);
     bar("分ける", result);
@@ -317,8 +317,8 @@ export function buildFormula(m: Mission, r: Round) {
       f(base) + " − " + f(loss) + " ＝ " + f(result),
     );
   }
-  parts = Number(base.n);
-  const multiple = fraction(rate);
+
+  const multiple = s.label?.display === "0.5ばい" ? f(rate) : fraction(rate);
   return done(
     "1 × " + multiple + " ＝ " + multiple,
     rate.n > rate.d ? "もとの長さが２つぶん" : "もとの長さのはんぶん",

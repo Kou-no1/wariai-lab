@@ -92,10 +92,15 @@ function tapes(z: Model, id: string) {
         cut ? "#ade3ff" : "#fff7e9",
         'stroke="#ad6325" stroke-dasharray="4 3" stroke-width="1.8"',
       );
-    for (let k = 0; k <= parts * 2; k++) {
-      const pos = width(ref.mul(q(k, parts)));
-      if (pos > Math.max(w, base)) break;
-      art += box(x + pos - 0.6, y, 1.2, 28, "#194754", 'opacity=".55"');
+    const limit =
+      (cut && j) || (!id.startsWith("1-") && amount.sub(ref).n < 0n)
+        ? ref
+        : amount;
+    for (let k = 0; k <= 2 * parts; k++) {
+      const boundary = ref.mul(q(k, parts));
+      if (boundary.sub(limit).n > 0n) break;
+      const pos = width(boundary);
+      art += `<path class="division row${j}" d="M${x + pos} ${y}v28" stroke="#194754" opacity=".7"/>`;
     }
     const val =
       f(amount) + unit + (cut && j ? " と " + f(ref.sub(amount)) : "");
@@ -108,21 +113,23 @@ function tapes(z: Model, id: string) {
         : "1"
       : val;
     labels += text(
-      x + (stageOne ? Math.min(w, base) : Math.max(w, base)) / 2,
-      y + 19,
-      caption,
+      176,
+      y - 9,
+      stageOne ? caption + "（" + f(amount) + "めもり）" : caption,
       15,
     );
   });
   art +=
     `<path class="reference" d="M${x + base} 21V${bars.length === 3 ? 154 : 126}" stroke="#6440a0" stroke-width="2.3" stroke-dasharray="5 3"/>` +
-    text(
-      x + base,
-      16,
-      id.startsWith("1-") || id === "3-1" ? "もと 1" : "1 (100%)",
-      14,
-      "#60369b",
-    );
+    (id.startsWith("1-")
+      ? ""
+      : text(
+          x + base,
+          16,
+          id.startsWith("1-") || id === "3-1" ? "もと 1" : "1 (100%)",
+          14,
+          "#60369b",
+        ));
   if (z.change) art += text(180, 149, z.change, 16, "#91411a");
   return (
     art +
@@ -147,5 +154,5 @@ export function resultView(
   const label =
     z.glasses.map((g) => g.name + " " + g.caption).join("、") ||
     z.bars.map((b) => b.name + " " + f(b.amount) + z.unit).join("、");
-  return `<div class="solution">${override ? override.replace('aria-hidden="true"', 'role="img" aria-label="' + label + '"') : `<svg viewBox="0 0 360 ${height}" role="img" aria-label="${label}">${z.glasses.length ? vessels(z) : tapes(z, m.id)}</svg>`}<div class="formula">${z.formula.split("\n").join("<br>")}</div>${naming ? "" : `<div class="why">${z.why}</div><details><summary aria-label="くわしく">くわしく</summary>${z.steps.map((s) => "<div>" + s + "</div>").join("")}</details>`}</div>`;
+  return `<div class="solution">${override ? override.replace('aria-hidden="true"', 'role="img" aria-label="' + label + '"') : `<svg viewBox="0 0 360 ${height}" role="img" aria-label="${label}">${z.glasses.length ? vessels(z) : tapes(z, m.id)}</svg>`}<div class="formula">${z.formula.split("\n").join("<br>")}</div>${m.id === "1-1" || m.id === "1-2" ? '<div class="aux">めもり　' + z.steps[0] + "</div>" : ""}${naming ? "" : `<div class="why">${z.why}</div><details><summary aria-label="くわしく">くわしく</summary>${z.steps.map((s) => "<div>" + s + "</div>").join("")}</details>`}</div>`;
 }

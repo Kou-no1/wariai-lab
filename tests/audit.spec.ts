@@ -128,6 +128,12 @@ test("full path", async ({ page: p }, info) => {
       await expect(p.locator("input")).toHaveCount(0);
       await expect(p.locator(".formula,details")).toHaveCount(0);
       const g = [r.target.value].flat(2) as number[];
+      if (idx < 2) {
+        if (await p.evaluate(() => "speechSynthesis" in window))
+          await expect(p.locator("#read")).toBeVisible();
+        if (idx === 1 && j === 1)
+          await expect(p.locator("#figure")).not.toContainText("½");
+      }
       await audit(m.id + "-play-" + (j + 1));
       await expect(p.locator(".badge")).toBeVisible();
       if (r.setup.unknownBase) {
@@ -222,6 +228,10 @@ test("full path", async ({ page: p }, info) => {
         ).toBeGreaterThan(50);
       if (r.setup.unknownBase)
         await expect(p.locator(".joined")).toHaveCount(1);
+      if (idx < 2)
+        await expect(p.locator(".division.row0")).toHaveCount(
+          r.setup.baseTape! + 1,
+        );
       await audit(m.id + "-perfect-" + (j + 1));
       await p
         .locator(".solution summary")
@@ -236,6 +246,7 @@ test("full path", async ({ page: p }, info) => {
     await audit(m.id + "-naming");
     await click("next");
     await audit(m.id + "-real");
+    await expect(p.locator('[id^="word-"]')).toBeVisible();
     if (idx === 19) {
       await click("map");
       await expect(p.locator(".pots div")).toHaveCount(5);
@@ -446,4 +457,129 @@ test("accepted pitcher input snaps to exact mixture", async ({ page: p }) => {
   await expect(p.locator(".solution")).not.toContainText(
     /135mL|165mL|ぴったりの れい/,
   );
+});
+import wp from "../src/content/word-problems.json" with { type: "json" };
+test("word problems all steps", async ({ page: p }, info) => {
+  test.setTimeout(180000);
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (!r.url().startsWith(info.project.use.baseURL!)) errors.push(r.url());
+  });
+  const check = async (name = "") => {
+    expect(
+      await p.evaluate(() => {
+        const h = document.querySelector("header")!.getBoundingClientRect();
+        return (
+          document.documentElement.scrollWidth <= innerWidth &&
+          h.top + scrollY >= -1 &&
+          h.bottom + scrollY <= innerHeight &&
+          [...document.querySelectorAll("button")].every((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.left >= 0 &&
+              r.right <= innerWidth + 1 &&
+              r.width >= 44 &&
+              r.height >= 44
+            );
+          })
+        );
+      }),
+      name,
+    ).toBeTruthy();
+    if (name && ["phone", "laptop"].includes(info.project.name))
+      await p.screenshot({
+        path: "shots/" + info.project.name + "-word-" + name + ".png",
+        fullPage: true,
+        animations: "disabled",
+      });
+  };
+  const click = async (a: string, v: string | number = "") => {
+    const el = p.locator('[data-act="' + a + '"][data-value="' + v + '"]');
+    await el.evaluate((e) => (e as HTMLButtonElement).click(), undefined, {
+      timeout: 2500,
+    });
+  };
+  const formula = async (f: string) => {
+    for (const t of f.split(" ")) await click("card", t);
+    await click("test");
+  };
+  for (const [i, w] of wp.entries()) {
+    const sample = [
+      "1-1",
+      "2-2",
+      "3-2",
+      "3-3",
+      "4-3",
+      "5-1",
+      "5-3",
+      "5-4",
+    ].includes(w.id);
+    await p.goto("/?m=" + w.id + "&mode=word");
+    await expect(p.locator(".step1")).toBeVisible();
+    await check(sample ? w.id + "-read" : "");
+    for (const s of [1, 2]) {
+      if (s === 2) await check(sample ? w.id + "-line" : "");
+      for (const j of [1, 0, 2]) {
+        await click("token", j);
+        await click("slot", w.roles[j]);
+      }
+    }
+    for (const _ of w.conversion) await click("convert");
+    await check();
+    if (sample)
+      for (const [k, err] of w.wrong.entries()) {
+        await formula(err.formula);
+        await expect(p.locator(".mistake")).toHaveCount(1);
+        await expect(p.locator(".feedback")).toHaveText(err.hint);
+        await check(w.id + "-wrong-" + k);
+        await click("clear");
+      }
+    await formula(w.equivalentFormulas[0] ?? w.formula);
+    await check(sample ? w.id + "-answer" : "");
+    for (const k of w.id === "4-4" ? "3/2" : w.answer) await click("key", k);
+    await click("unit", w.units[0]);
+    await click("finish");
+    await expect(p.locator(".step5")).toBeVisible();
+    await check(sample ? w.id + "-done" : "");
+  }
+  await p.click("#map");
+  await expect(p.locator(".pair .challenge", { hasText: "✓" })).toHaveCount(20);
+  await p.click("#word-9");
+  await expect(p.locator(".step1")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("word progress persists apart from play and resets", async ({
+  page: p,
+}) => {
+  await p.goto("/?m=3-2&mode=word");
+  const tap = async (a: string, v: string | number = "") =>
+    p
+      .locator('[data-act="' + a + '"][data-value="' + v + '"]')
+      .click({ timeout: 3000 });
+  for (let k = 0; k < 2; k++)
+    for (const j of [0, 1, 2]) {
+      await tap("token", j);
+      await tap("slot", j);
+    }
+  await tap("convert");
+  for (const v of ["1000", "×", "0.7"]) await tap("card", v);
+  await tap("test");
+  for (const v of "700") await tap("key", v);
+  await tap("unit", "円");
+  await tap("finish");
+  await p.reload();
+  const read = () =>
+    p.evaluate(() =>
+      JSON.parse(localStorage.getItem("manabitane:wariai-lab:v1") || "{}"),
+    );
+  expect(await read()).toMatchObject({ words: ["3-2"], done: [] });
+  await p.click("#home");
+  await p.focus("#adult");
+  await p.keyboard.down("Space");
+  await p.waitForTimeout(2100);
+  await p.keyboard.up("Space");
+  await p.click("#reset");
+  await p.click("#confirm");
+  expect(await read()).toEqual({});
 });

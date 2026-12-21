@@ -1,0 +1,275 @@
+.pair {
+  background: white;
+  padding: 6px;
+  border-radius: 22px;
+  display: grid;
+  gap: 8px;
+}
+.pair button {
+  width: 100%;
+  padding: 5px;
+}
+button.challenge {
+  background: #e8dcff;
+  color: #542271;
+  margin: 5px auto;
+}
+article.REAL .challenge {
+  display: block;
+}
+.aux {
+  font-size: 16px;
+  margin: 5px;
+}
+main:has(.bridge) {
+  padding: 10px;
+}
+article.bridge {
+  padding: 14px;
+  margin-top: 12px;
+  max-width: 620px;
+  font-size: 16px;
+  border-radius: 24px;
+}
+.bridge .track {
+  display: flex;
+  gap: 6px;
+  margin: 0 6px 10px;
+}
+.bridge .track i {
+  height: 6px;
+  flex: 1;
+  background: #e0e9e9;
+  margin: 0;
+}
+.bridge .track .active {
+  background: #15836b;
+}
+.bridge h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+.bridge .prompt {
+  text-align: left;
+  background: #f6f8f4;
+  padding: 9px 12px;
+  border-radius: 15px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.bridge button {
+  padding: 5px 9px;
+  font-size: 16px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  box-shadow: 0 3px #25495b;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bridge button:active {
+  box-shadow: none;
+}
+.bridge .prompt button {
+  background: #fff8d9;
+  margin: 4px 1px 6px;
+  line-height: 1.4;
+}
+.bridge button[aria-pressed="true"] {
+  background: #25495b;
+  color: white;
+}
+.bridge .slots,
+.bridge .pad,
+.bridge .keys {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px auto;
+}
+.bridge .slots {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.bridge .slots button {
+  flex: 1;
+  min-width: 48px;
+  padding: 5px 2px;
+  font-size: 15px;
+}
+.bridge .ink0 {
+  color: #2e7d32;
+  border-color: #2e7d32;
+}
+.bridge .ink1,
+.bridge .guide {
+  color: #7b1fa2;
+  border-color: #7b1fa2;
+}
+.bridge .ink2 {
+  color: #e65100;
+  border-color: #e65100;
+}
+.bridge button:disabled {
+  background: #f7faf9;
+  box-shadow: none;
+  cursor: default;
+}
+.bridge .model {
+  padding: 7px 2px 0;
+  margin: 10px auto;
+  background: #f9fbff;
+  border-radius: 14px;
+  max-width: 414px;
+}
+.bridge .model svg {
+  max-height: 185px;
+}
+.bridge .feedback {
+  color: #8b3030;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.bridge .conversion {
+  margin-top: 14px;
+}
+.bridge .conversion button {
+  background: #f2e5ff;
+  margin-top: 6px;
+}
+.bridge .rack,
+.bridge output {
+  display: block;
+  background: #f5f2ff;
+  padding: 10px;
+  border-radius: 12px;
+  margin: 8px auto;
+  min-height: 46px;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+.bridge .rack span {
+  margin: 0 3px;
+  display: inline-block;
+}
+.bridge .keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 340px;
+}
+.bridge .keys button:last-child {
+  grid-column: span 3;
+  background: #e5f0ec;
+}
+.bridge button.go {
+  background: #ffda74;
+  padding-inline: 16px;
+}
+.bridge .lit {
+  background: #fff7d4;
+  box-shadow: 0 0 14px #ffe588;
+}
+.bridge details {
+  margin: 8px auto;
+  line-height: 1.7;
+}
+.bridge .mistake {
+  animation: extend 0.4s ease-out;
+  transform-origin: 24px center;
+}
+.step2 .strip {
+  animation: shrink 0.45s ease-out;
+}
+@keyframes shrink {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes extend {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 430px) {
+  article.bridge {
+    padding: 10px;
+  }
+  .bridge .slots button {
+    font-size: 14px;
+  }
+  .bridge h2 {
+    font-size: 18px;
+  }
+  .bridge .prompt {
+    padding: 6px 8px;
+  }
+  .bridge .keys {
+    gap: 6px;
+  }
+}
+.bridge .prompt strong {
+  display: inline-block;
+  background: none;
+  padding: 0 2px;
+  vertical-align: baseline;
+}
+.bridge .model text {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.bridge:not(.step2) .strip {
+  animation: none;
+}
+.bridge .prompt button {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.bridge .rack span {
+  border-bottom: 2px solid #cdbbe3;
+}
+.bridge.step2 .slots {
+  margin-bottom: 0;
+}
+.bridge.step2 .model {
+  margin-top: 4px;
+}
+.bridge.step2 button.ink1 {
+  display: block;
+  margin: auto;
+}
+.bridge .fill-model {
+  background: #f4f8fa;
+  border: 1px solid #d8e5e9;
+  padding: 6px 5px 10px;
+  border-radius: 18px;
+  margin-top: 10px;
+}
+.bridge .fill-model .slots {
+  margin: 0;
+}
+.bridge .fill-model .model {
+  background: transparent;
+}
+.bridge.step2 .fill-model button {
+  min-width: 48px;
+}
+.bridge .guide:empty {
+  display: none;
+}
+.bridge .rack .empty {
+  background: white;
+  border: 2px dashed #8763a7;
+  min-width: 42px;
+  min-height: 26px;
+  border-radius: 7px;
+}

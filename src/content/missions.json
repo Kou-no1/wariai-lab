@@ -152,15 +152,15 @@
       {
         "phase": "are",
         "instruction": {
-          "display": "リボンを ちょうど はんぶんに ちぢめよう",
-          "tts": "りぼんを ちょうど はんぶんに ちぢめよう"
+          "display": "リボンを もとの 0.5ばいに しよう",
+          "tts": "りぼんを もとの れいてんごばいに しよう"
         },
         "setup": {
           "scales": [
             "ticks"
           ],
-          "baseTape": 8,
-          "tapeStart": 8,
+          "baseTape": 6,
+          "tapeStart": 6,
           "label": {
             "display": "0.5ばい",
             "tts": "れいてんごばい"
@@ -168,7 +168,7 @@
         },
         "target": {
           "kind": "length",
-          "value": 4,
+          "value": 3,
           "tolerance": 0
         },
         "bubble": [
@@ -177,7 +177,7 @@
             "tts": "れいてんごばいなのに ちいさく なった？"
           }
         ],
-        "naiveAnswer": 10,
+        "naiveAnswer": 8,
         "bubbleOn": "naive"
       },
       {
