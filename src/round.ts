@@ -90,3 +90,18 @@ export function evaluate(
     more: !cups && checkpoint + 1 < g.length,
   };
 }
+
+// Resolve accepted estimates to the exact point on the input scale.
+export function correctTicks(r: Round, checkpoint: number, max: number) {
+  const g = goals(r);
+  if (r.setup.pourUnit === "cup") return g;
+  if (r.target.kind === "length") return [g[checkpoint]];
+  const goal = rat(g[0]);
+  if (r.setup.knob) {
+    for (let i = 0; i <= max; i++) if (R.judge(actual(r, i), goal)) return [i];
+  } else {
+    const t = (mixed(r) ? q(3, 10).sub(goal).mul(q(5)) : goal).mul(q(1000));
+    if (t.d === 1n) return [Number(t.n)];
+  }
+  throw Error("Target is outside the input grid");
+}

@@ -73,3 +73,17 @@ for (const m of ms)
     );
   }
 console.log("optional steps OK");
+import { scene } from "../src/play";
+for (const m of ms)
+  for (const r of m.rounds) {
+    for (const k of m.id === "3-4" ? [0, 1] : [0]) {
+      const [badge, instruction] = scene(m.id, r, k);
+      assert(count(badge) > 0 && count(badge) <= 22, m.id + " badge " + badge);
+      assert(
+        count(instruction) > 0 && count(instruction) <= 25,
+        m.id + " instruction " + instruction,
+      );
+      assert(!/undefined|NaN|＝/.test(badge + instruction));
+    }
+  }
+console.log("play scenes OK 60");

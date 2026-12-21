@@ -1,3 +1,4 @@
+import { increment, quantize, initial, step, scene } from "./play";
 import { resultView } from "./result";
 import "./style.css";
 import { q, RatioEngine as R, offset, surface } from "./RatioEngine";
@@ -41,9 +42,9 @@ const svg = (body: string, h = 210) =>
 const seed = svg(
   '<path fill="#56bd83" d="M160 88Q76 94 82 23Q154 15 160 88Q162 8 242 17Q239 83 160 88"/><path class="wave" d="M220 154Q267 154 263 90" fill="none" stroke="#315c60" stroke-width="17" stroke-linecap="round"/><ellipse cx="160" cy="140" rx="78" ry="65" fill="#ffe198" stroke="#264654" stroke-width="6"/><g fill="#fff" stroke="#264654" stroke-width="3"><circle cx="146" cy="134" r="15"/><circle cx="201" cy="134" r="15"/></g><g fill="#163e50"><circle cx="153" cy="141" r="7"/><circle cx="208" cy="141" r="7"/></g><path d="M164 165q13 14 25-3" stroke="#264654" stroke-width="8" stroke-linecap="round" fill="none"/>',
 );
-function cup(r: R, x: number, w: number, h: number) {
+function cup(r: R, x: number, w: number, h: number, total = q(1)) {
   const y = surface(r, 185, h).svg();
-  return `<g transform="translate(${x} 0)"><rect y="${185 - h}" width="${w}" height="${h}" fill="#a5e6fa"/><rect class="liquid" y="${y}" width="${w}" height="${offset(r, h).svg()}" fill="#ff9166"/><path d="M0 ${178 - h}V185H${w}V${178 - h}" stroke="#25495b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M0 ${y}h${w}" stroke="#b84928" stroke-width="3"/></g>`;
+  return `<g transform="translate(${x} 0)"><rect y="${surface(total, 185, h).svg()}" width="${w}" height="${offset(total, h).svg()}" fill="#a5e6fa"/><rect class="liquid" y="${y}" width="${w}" height="${offset(r, h).svg()}" fill="#ff9166"/><path d="M0 ${178 - h}V185H${w}V${178 - h}" stroke="#25495b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M0 ${y}h${w}" stroke="#b84928" stroke-width="3"/></g>`;
 }
 function tape(n: number, y: number, max: number, color: string) {
   const w = offset(q(n, max), 288).svg();
@@ -104,6 +105,7 @@ function top() {
 import {
   actual,
   evaluate,
+  correctTicks,
   goals,
   mixed,
   rat,
@@ -142,11 +144,8 @@ function resetRound() {
   prediction = "";
   checkpoint = 0;
   story = false;
-  tick = setup().tapeStart ?? 0;
-  amounts =
-    setup()
-      .cups?.filter((c) => c.role === "mine")
-      .flatMap((c) => [c.juice ?? 0, c.water ?? 0]) ?? [];
+  tick = quantize(data(), setup().tapeStart ?? 0);
+  amounts = initial(data());
   state = ask() ? "PREDICT" : "IDLE";
 }
 function start(j: number) {
@@ -190,6 +189,30 @@ function spanForInput() {
     ? Math.max(max(), Math.ceil((max() * s.compareTape) / base()))
     : max();
 }
+const measured = () => pour() && !discrete() && !mixed(data());
+function filled() {
+  return amounts[0] + amounts[1] === 1000;
+}
+function controlsForCup() {
+  const r = data(),
+    continuous = measured();
+  const buttons = amounts
+    .map((n, j) => {
+      const c = setup().cups!.filter((c) => c.role === "mine")[
+        continuous ? 0 : Math.floor(j / 2)
+      ];
+      const name = j % 2 ? "みず" : "ジュース",
+        tag = c.tag ?? "";
+      const value = continuous
+        ? num(q(n, 1000).mul(q(c.capacity!))) + "mL"
+        : n + "杯";
+      const button = (dir: number) =>
+        `<button data-${dir > 0 ? "cup" : "less"}="${j}" aria-label="${tag ? tag + "の" : ""}${name}を ${continuous ? "ひとめもり" : "いっぱい"} ${dir > 0 ? "ふやす" : "へらす"}、いま${value}" ${step(r, amounts, j, dir)[j] === n ? "disabled" : ""}>${dir > 0 ? "+" : "−"}1</button>`;
+      return `<div class="dose">${button(-1)}<span>${tag}${name}<br>${value}</span>${button(1)}</div>`;
+    })
+    .join("");
+  return `<div class="cups">${buttons}</div>${continuous ? "<small>1めもり " + capacity(0) / 20 + "mL・水も入れて満杯に</small>" : ""}<div class="actions"><button id="clear" aria-label="やりなおす">やりなおす</button>${btn("check", "check", continuous && !filled() ? "disabled" : "")}</div>`;
+}
 function figure() {
   const s = setup(),
     r = data(),
@@ -224,12 +247,14 @@ function figure() {
   if (pour()) {
     const h = m().id === "1-4" ? 120 : 160;
     const f = q(tick, 1000);
+    const mine = (x: number, w: number) =>
+      cup(f, x, w, h, q(amounts[0] + amounts[1], 1000));
     if (m().stage === 1)
       art =
         m().id === "1-4"
           ? cup(q(1, 2), 10, 120, 150) +
-            [150, 205, 260].map((x) => cup(f, x, 50, h)).join("")
-          : cup(q(1, 2), 30, 80, 120) + cup(f, 170, 120, h);
+            [150, 205, 260].map((x) => mine(x, 50)).join("")
+          : cup(q(1, 2), 30, 80, 120) + mine(170, 120);
     else if (mixed(r)) {
       const n = f.mul(q(300));
       // The mixture stays at 300 mL. The adjacent gauge measures concentration.
@@ -257,7 +282,7 @@ function figure() {
         `<path d="M203 ${target - 5}l-9 5 9 5Z" fill="#533784"/>` +
         txt(157, 201, "300 mL", 14);
     } else {
-      art = cup(f, 107, 106, h);
+      art = mine(107, 106);
       for (let j = 0; j <= 10; j++) {
         let y = 185 - 16 * j;
         art +=
@@ -360,25 +385,59 @@ function figure() {
       txt(160, 35, tick + " : " + (b - tick), 23) +
       line(x, 66, x, 158) +
       txt(x, 79, "✂", 28);
+  } else if (s.unknownBase) {
+    return guide(tick, b, span, false);
   } else {
     art =
       rect(16, 36, width(b), 33, green) +
       rect(16, 124, width(tick), 33, orange) +
       txt(160, 25, scaled(b)) +
-      txt(160, 105, (s.unknownBase ? "？　" : "") + scaled(tick), 19);
-    if (s.unknownBase) {
-      const ratio = q(b, g[0]);
-      const xx = 16 + offset(q(tick, span).mul(ratio), 288).svg();
-      art +=
-        line(16 + width(b), 30, 16 + width(b), 161) +
-        line(xx, 118, xx, 168) +
-        txt(xx, 187, num(ratio));
-    }
+      txt(160, 105, scaled(tick), 19);
   }
   if (bad) art += line(gx, 75, gx, 178) + txt(160, 198, a.low ? "▶" : "◀", 20);
   else if (idle)
     art += hand(Math.min(298, Math.max(x, 25)), s.unknownBase ? 157 : 181, 28);
   return svg(art);
+}
+function guide(t: number, b: number, span: number, hit: boolean) {
+  const rate = q(b, goals(data())[0]),
+    unit = setup().tickValue ? "円" : "ページ",
+    factor = q(setup().tickValue ?? 1);
+  const width = (v: R) => offset(v.div(q(span)), 288).svg();
+  const x = 16 + width(q(t)),
+    a = 16 + width(q(b)),
+    now = q(t).mul(rate),
+    p = 16 + width(now);
+  const aligned = now.sub(q(b)).n === 0n;
+  const ticks = Array.from({ length: 11 }, (_, j) =>
+    rect(15.4 + width(q(t * j, 10)), 118, 1.2, 32, "#8b5024"),
+  ).join("");
+  return svg(
+    rect(16, 37, a - 16, 32, green) +
+      rect(16, 118, x - 16, 32, orange) +
+      ticks +
+      txt(a, 26, num(q(b).mul(factor)) + unit, 17) +
+      (aligned
+        ? `<path class="reference joined" d="M${a} 32V158" stroke="#60369b" stroke-width="3" stroke-dasharray="5 3"/>`
+        : line(a, 32, a, 77) +
+          line(p, 113, p, 158) +
+          txt((p + a) / 2, 89, p < a ? "▶" : "◀")) +
+      txt(Math.max(24, p), 175, num(rate), 17) +
+      txt(
+        Math.min(261, Math.max(50, x)),
+        201,
+        hit ? "1・" + num(q(t).mul(factor)) + unit : "1（ぜんぶ）",
+        17,
+      ) +
+      (hit
+        ? ""
+        : txt(
+            p > 160 ? 78 : 242,
+            108,
+            "いま " + num(now.mul(factor)) + unit,
+            15,
+          ) + hand(Math.min(302, Math.max(22, x)), 143, 23)),
+  );
 }
 function real() {
   const drawings = [
@@ -424,9 +483,9 @@ function game() {
         ? label("found")
         : state === "REAL"
           ? label("real")
-          : m().id === "1-2" && round === 1
-            ? label("decimal")
-            : kid(r.instruction);
+          : state === "PREDICT"
+            ? kid(r.instruction)
+            : scene(m().id, r, checkpoint)[1];
   const choices = ask();
   const answer =
     hit && choices
@@ -452,20 +511,12 @@ function game() {
             : "";
   const help =
     assisted && !discrete() && play
-      ? `<div class="slider">${btn("minus")}<input aria-label="${word(m().kind).tts}" type="range" max="${max()}" value="${tick}">${btn("plus")}</div>`
+      ? `<div class="slider">${btn("minus")}<input aria-label="${word(m().kind).tts}" type="range" step="${increment(r)}" max="${max()}" value="${tick}">${btn("plus")}</div>`
       : "";
-  const buttons = amounts
-    .map((n, j) => {
-      const c = s.cups!.filter((c) => c.role === "mine")[Math.floor(j / 2)];
-      if (j % 2 && c.water && !c.juice) return "";
-      return `<button data-cup="${j}" aria-label="${c.tag ?? ""}${word(j % 2 ? "water" : "syrup").tts} ${n}">${c.tag ?? ""}${j % 2 ? "💧" : "🍊"} ${n} ＋</button>`;
-    })
-    .join("");
-  const edit = discrete()
-    ? '<div class="cups">' + buttons + btn("clear", "retry") + "</div>"
-    : "";
   const action = play
-    ? edit + help + btn("check")
+    ? discrete() || measured()
+      ? '<div id="doses">' + controlsForCup() + "</div>" + help
+      : help + btn("check")
     : miss
       ? `<aside>${seed}<strong>${discrete() ? (a.wrong % 2 ? "💧" : "🍊") : label(a.low ? (pour() ? "pale" : "shorter") : pour() ? "dark" : "longer")}${bubble || ""}</strong></aside>${misses >= 3 ? "<p>" + kid(m().hints[1].text!) + "</p>" : ""}${btn("retry")}`
       : hit
@@ -476,19 +527,26 @@ function game() {
                 `<button id="pick${j}" aria-label="${o.tts}"><i style="background:${["#cf6132", "#faac55", "#ffe1a4"][j]}"></i>${kid(o)}</button>`,
             )
             .join("");
-  const header = `<header>${btn("home")}<b>${m().id}　${s.mode === "cut" || m().id === "3-2" || m().id === "2-3" || (m().id === "1-2" && round === 1) ? "" : label(m().titleKey)}</b>${controls()}</header>`;
+  const badge = scene(m().id, r, checkpoint)[0];
+  const icon = pour()
+    ? "M5 4H19L17 21H7Z M6 11H18"
+    : s.scales.includes("yen")
+      ? "M3 3H13L22 12L12 22L3 13Z M8 8h1"
+      : m().id === "3-3"
+        ? "M2 4L12 6L22 4V19L12 21L2 19Z M12 6V21"
+        : "M2 6H22V18H2Z M7 6V12M12 6V10M17 6V12";
+  const header = `<header>${btn("home")}<b>${m().id}　${s.mode === "cut" || (m().id === "3-1" && !play) || m().id === "3-2" || m().id === "2-3" || (m().id === "1-2" && round === 1) ? "" : label(m().titleKey)}</b>${controls()}</header>`;
   if (hit || state === "NAMING") {
     const naming = state === "NAMING";
-    const example =
-      pour() && !discrete() && !R.judge(actual(r, tick), rat(goals(r)[0]));
+
     return (
       header +
-      `<article class="${state}"><h2 role="status">${title}</h2>${resultView(m(), r, naming, example)}${naming ? '<p class="naming">' + kid(m().naming.text) + "</p>" + btn("next", "real") : action}</article>`
+      `<article class="${state}"><h2 role="status">${title}</h2>${resultView(m(), r, naming, s.unknownBase ? guide(goals(r)[0], base(), max(), true) : "")}${naming ? '<p class="naming">' + kid(m().naming.text) + "</p>" + btn("next", "real") : action}</article>`
     );
   }
   return (
     header +
-    `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p>${btn("next")}${btn("map")}` : `<div class="legend">${tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
+    `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p>${btn("next")}${btn("map")}` : `<div class="legend">${play ? `<span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" fill="#ffcf74" stroke="#20485a" stroke-width="2"/></svg>${badge}</span>` : tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
   );
 }
 function plain(el: Element) {
@@ -594,12 +652,7 @@ function render() {
     const say = (selector: string, k?: Kid) => {
       if (k) root.querySelector(selector)?.setAttribute("aria-label", k.tts);
     };
-    if (state === "IDLE" || state === "DRAGGING" || state === "PREDICT")
-      say(
-        "h2",
-        m().id === "1-2" && round === 1 ? word("decimal") : r.instruction,
-      );
-    if (setup().label) say(".legend", setup().label);
+    if (state === "PREDICT") say("h2", r.instruction);
     if (state === "NAMING") say(".naming", m().naming.text);
     r.bubble?.forEach((k, j) => say(".line:nth-of-type(" + (j + 1) + ")", k));
   }
@@ -630,13 +683,24 @@ function describe() {
   else if (s.mode === "cut") spoken = tick + "たい" + (base() - tick);
   else if (mixed(data()))
     spoken = num(q(tick, 1000).mul(q(300))) + "みりりっとる、" + spoken;
+  if (measured() && m().stage === 1)
+    spoken = num(q(tick, 1000).mul(q(capacity(0)))) + "みりりっとる";
+  if (s.unknownBase)
+    spoken =
+      "いま " +
+      num(q(tick * base(), goals(data())[0]).mul(q(s.tickValue ?? 1))) +
+      (s.tickValue ? "えん" : "ページ");
   el.setAttribute("aria-valuetext", spoken);
 }
 function update(n: number) {
   state = "DRAGGING";
-  tick = Math.min(max(), Math.max(0, n));
+  tick = Math.min(max(), Math.max(0, quantize(data(), n)));
   root.dataset.state = state;
   const input = root.querySelector("input");
+  if (measured()) {
+    amounts = [tick, 1000 - tick];
+    root.querySelector("#doses")!.innerHTML = controlsForCup();
+  }
   if (input) input.value = String(tick);
   root.querySelector("#figure")!.innerHTML = figure();
   describe();
@@ -679,9 +743,18 @@ function ghost() {
   );
 }
 function judge() {
+  if (measured() && !filled()) return;
   state = "JUDGE";
   const a = score(),
     ok = a.wrong < 0;
+  if (ok) {
+    const exact = correctTicks(data(), checkpoint, max());
+    if (discrete()) amounts = exact;
+    else {
+      tick = exact[0];
+      if (measured()) amounts = [tick, 1000 - tick];
+    }
+  }
   if (ok && a.more) {
     checkpoint++;
     state = "IDLE";
@@ -746,7 +819,9 @@ root.onpointerdown = (e) => {
     root.querySelector("#figure")!.classList.add("press");
     const box = root.querySelector("#figure")!.getBoundingClientRect();
     const inc =
-      mixed(data()) && ((ox - box.left) * 320) / box.width > 200 ? -10 : 10;
+      mixed(data()) && ((ox - box.left) * 320) / box.width > 200
+        ? -increment(data())
+        : increment(data());
     timer = window.setTimeout(() => {
       held = true;
       update(tick + inc);
@@ -792,14 +867,14 @@ root.onkeydown = (e) => {
       return;
     }
     const next: Record<string, number> = {
-      ArrowLeft: tick - 1,
-      ArrowRight: tick + 1,
-      ArrowUp: tick + 1,
-      ArrowDown: tick - 1,
+      ArrowLeft: tick - increment(data()),
+      ArrowRight: tick + increment(data()),
+      ArrowUp: tick + increment(data()),
+      ArrowDown: tick - increment(data()),
       Home: 0,
       End: max(),
-      PageUp: tick + 10,
-      PageDown: tick - 10,
+      PageUp: tick + 10 * increment(data()),
+      PageDown: tick - 10 * increment(data()),
     };
     if (Object.hasOwn(next, key)) {
       e.preventDefault();
@@ -821,15 +896,23 @@ root.onclick = (e) => {
     render();
     return;
   }
-  if (b.dataset.cup) {
-    const j = Number(b.dataset.cup),
-      k = Math.floor(j / 2);
-    if (amounts[2 * k] + amounts[2 * k + 1] < capacity(k)) amounts[j]++;
+  if (b.dataset.cup || b.dataset.less) {
+    const j = Number(b.dataset.cup ?? b.dataset.less);
+    amounts = step(data(), amounts, j, b.dataset.cup ? 1 : -1);
+    if (measured()) tick = amounts[0];
     state = "DRAGGING";
     render();
-    document
-      .querySelector<HTMLButtonElement>('[data-cup="' + j + '"]')
-      ?.focus();
+    const key = b.dataset.cup ? "cup" : "less";
+    const active = root.querySelector<HTMLButtonElement>(
+      "[data-" + key + '="' + j + '"]',
+    );
+    if (active && !active.disabled) active.focus({ preventScroll: true });
+    else
+      root
+        .querySelector<HTMLButtonElement>(
+          "[data-" + (key === "cup" ? "less" : "cup") + '="' + j + '"]',
+        )
+        ?.focus({ preventScroll: true });
     beep();
     return;
   }
@@ -913,7 +996,7 @@ root.onclick = (e) => {
       return;
     case "plus":
     case "minus":
-      return update(tick + (id === "plus" ? 1 : -1));
+      return update(tick + (id === "plus" ? 1 : -1) * increment(data()));
     case "check":
       return judge();
     case "retry":

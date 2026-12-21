@@ -121,13 +121,13 @@ const formula = (id: string, j: number) => {
 it("formula results and recurring decimals", () => {
   expect(exact(q(1, 3))).toBe("1/3");
   expect(exact(q(29, 100))).toBe("0.29");
-  expect(formula("1-3", 0)).toBe("100 ÷ 200 ＝ 0.5 200 ÷ 400 ＝ 0.5");
+  expect(formula("1-3", 0)).toBe("200 ÷ 400 ＝ 1/2");
   expect(formula("3-1", 2)).toBe("150 × 1.2 ＝ 180");
   expect(formula("3-2", 0)).toBe("1000 × 0.7 ＝ 700");
   expect(formula("3-4", 0)).toBe("1000 × 0.8 × 0.9 ＝ 720");
   expect(formula("4-3", 1)).toBe("50 ÷ (2 ＋ 3) ＝ 10 → 20 と 30");
   expect(formula("5-1", 2)).toBe("0.8x ＝ 640 → x ＝ 640 ÷ 0.8 ＝ 800");
-  expect(formula("5-3", 1)).toBe("0.1 × 75 ＋ 0.3 × 225 ＝ 75 75 ÷ 300 ＝ 25%");
+  expect(formula("5-3", 1)).toBe("0.1 × 75 ＋ 0.3 × 225 ＝ 75");
   expect(formula("5-4", 1)).toBe("1000 × (1 − 0.1)² ＝ 1000 × 0.81 ＝ 810");
 });
 for (const m of list)
@@ -142,3 +142,64 @@ for (const m of list)
       else expect(z.bars.length).toBeGreaterThanOrEqual(2);
     }
   });
+import { initial, step, scene } from "../src/play";
+import levels from "../src/content/missions.json";
+for (const m of levels)
+  for (const [i, r] of m.rounds.entries()) {
+    it(m.id + " scene " + i, () => {
+      const [badge, instruction] = scene(m.id, r);
+      expect(badge + instruction).not.toMatch(/[＝=]/);
+      expect(instruction.replaceAll(" ", "").length).toBeLessThanOrEqual(25);
+    });
+    if (
+      ("pourUnit" in r.setup && r.setup.pourUnit === "cup") ||
+      ["1-3", "1-4", "2-2", "2-3"].includes(m.id)
+    ) {
+      it(m.id + " cup limits " + i, () => {
+        const zero = initial(r);
+        for (let j = 0; j < zero.length; j++) {
+          expect(step(r, zero, j, -1)).toEqual(zero);
+          let full = zero;
+          for (let k = 0; k < 25; k++) full = step(r, full, j, 1);
+          expect(step(r, full, j, 1)).toEqual(full);
+          if (full[j] > zero[j]) {
+            const less = step(r, full, j, -1);
+            expect(less[j]).toBeLessThan(full[j]);
+            expect(step(r, less, j, 1)).toEqual(full);
+          }
+          expect(initial(r)).toEqual(zero);
+        }
+      });
+    }
+  }
+import { correctTicks } from "../src/round";
+import { quantize } from "../src/play";
+import { resultView } from "../src/result";
+it("accepted estimates use only the exact model", () => {
+  const m = list[2],
+    r = m.rounds[0];
+  for (const n of [470, 480, 489, 518, 520, 530]) {
+    expect(evaluate(r, [n], 0, m.tolerance).wrong).toBe(-1);
+    expect(quantize(r, n)).toBe(500);
+    expect(correctTicks(r, 0, m.max)).toEqual([500]);
+    const view = resultView(m, r, false);
+    expect(view).toContain("200 ÷ 400 ＝ 1/2");
+    expect(view).toContain("200mL");
+    expect(view).not.toMatch(/ぴったりの れい|2\.04|204%/);
+  }
+  expect(formula("1-1", 0)).toBe("1 × 2 ＝ 2");
+  expect(buildFormula(list[15], list[15].rounds[2]).steps.join(" ")).toContain(
+    "1/3",
+  );
+});
+it("every target is reachable on its new grid", () => {
+  for (const m of list)
+    for (const r of m.rounds) {
+      if ("pourUnit" in r.setup && r.setup.pourUnit === "cup") continue;
+      goals(r).forEach((_, k) => {
+        const [t] = correctTicks(r, k, m.max);
+        expect(quantize(r, t)).toBe(t);
+        expect(evaluate(r, [t], k, m.tolerance).wrong).toBe(-1);
+      });
+    }
+});
