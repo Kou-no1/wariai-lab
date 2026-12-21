@@ -128,14 +128,28 @@ test("full path", async ({ page: p }, info) => {
       await expect(p.locator("input")).toHaveCount(0);
       await expect(p.locator(".formula,details")).toHaveCount(0);
       const g = [r.target.value].flat(2) as number[];
-      if (
-        j === 0 &&
-        ["1-1", "1-2", "2-1", "2-2", "3-3", "4-3", "5-3", "5-4"].includes(m.id)
-      )
-        await audit(m.id);
+      await audit(m.id + "-play-" + (j + 1));
+      await expect(p.locator(".badge")).toBeVisible();
+      if (r.setup.unknownBase) {
+        await expect(p.locator("#figure")).not.toContainText("？");
+        await expect(p.locator("#figure")).toContainText("1（ぜんぶ）");
+      }
+      if (await p.locator("#doses").count()) {
+        expect(
+          await p
+            .locator("#doses button")
+            .evaluateAll((es) =>
+              es.every(
+                (e) =>
+                  e.getBoundingClientRect().bottom <= innerHeight &&
+                  e.scrollWidth <= e.clientWidth,
+              ),
+            ),
+        ).toBe(true);
+      }
       if (idx === 18 && j > 0) await audit("5-3-round" + (j + 1));
       if (idx === 2 && !j) {
-        await move(410, 1000, true, 160);
+        await move(400, 1000, true, 160);
         await click("check");
         await expect(p.locator("h2")).toHaveText("おしい！");
         await audit("1-3-close");
@@ -191,6 +205,12 @@ test("full path", async ({ page: p }, info) => {
           r.predict.options[r.predict.correct].display,
         );
       await expect(p.locator(".formula")).toBeVisible();
+      await expect(p.locator(".formula")).toHaveCount(1);
+      if (m.stage === 1 || ["3-1", "4-4"].includes(m.id))
+        await expect(p.locator("article")).not.toContainText(
+          /2\.04|[%％]|ぴったりの れい/,
+        );
+
       await expect(p.locator(".solution svg")).toBeVisible();
       if (m.play === "pour")
         await expect(p.locator(".vessel").first()).toBeVisible();
@@ -200,6 +220,8 @@ test("full path", async ({ page: p }, info) => {
             .locator(".reference")
             .evaluate((el) => el.getBoundingClientRect().height),
         ).toBeGreaterThan(50);
+      if (r.setup.unknownBase)
+        await expect(p.locator(".joined")).toHaveCount(1);
       await audit(m.id + "-perfect-" + (j + 1));
       await p
         .locator(".solution summary")
@@ -280,7 +302,7 @@ test("direct drag and audio request", async ({ page: p }) => {
   await p.mouse.move(x, box.y + box.height * 0.55);
   await p.mouse.up();
   expect(Number(await p.locator("#figure").getAttribute("aria-valuenow"))).toBe(
-    Math.round(((185 - 210 * 0.55) * 1000) / 160),
+    Math.round(((185 - 210 * 0.55) * 20) / 160) * 50,
   );
   const ms = await p.evaluate(
     () =>
@@ -302,7 +324,7 @@ test("hold and keyboard", async ({ page: p }) => {
   await p.waitForTimeout(100);
   await expect(b).toHaveAttribute("aria-valuenow", String(n));
   await b.press("ArrowRight");
-  await expect(b).toHaveAttribute("aria-valuenow", String(n + 1));
+  await expect(b).toHaveAttribute("aria-valuenow", String(n + 50));
 });
 test("visual feedback and adult guidance", async ({ page: p }) => {
   await p.goto("/?m=1-1");
@@ -374,4 +396,54 @@ test("relative icons return 200", async ({ page }) => {
     expect(res.headers()["content-type"]).toContain("image/");
     console.log(file, res.status());
   }
+});
+test("step back and reset individual cups", async ({ page: p }) => {
+  for (const id of ["1-3", "4-4", "5-2"]) {
+    await p.goto("/?m=" + id);
+    if (await p.locator("#pick0").count()) await p.click("#pick0");
+    for (const j of id === "4-4" ? [0, 1, 2, 3] : [0]) {
+      const plus = p.locator('[data-cup="' + j + '"]'),
+        less = p.locator('[data-less="' + j + '"]');
+      await expect(less).toBeDisabled();
+      await plus.press("Enter");
+      await expect(less).toBeEnabled();
+      await less.click();
+      await expect(less).toBeDisabled();
+      await plus.click();
+    }
+    await p.click("#clear");
+    await expect(p.locator("[data-less]:enabled")).toHaveCount(0);
+    if (id === "5-2") await expect(p.locator('[data-cup="1"]')).toBeDisabled();
+  }
+});
+test("fill, correct, and solve without resetting", async ({ page: p }) => {
+  await p.goto("/?m=1-3");
+  const add = async (j: number, n: number) => {
+    for (let k = 0; k < n; k++)
+      await p
+        .locator('[data-cup="' + j + '"]')
+        .evaluate((el) => (el as HTMLElement).click());
+  };
+  await add(0, 11);
+  await add(1, 9);
+  await expect(p.locator("[data-cup]:enabled")).toHaveCount(0);
+  await p.click('[data-less="0"]');
+  await expect(p.locator("#check")).toBeDisabled();
+  await add(1, 1);
+  await p.click("#check");
+  await expect(p.locator(".formula")).toHaveText("200 ÷ 400 ＝ 1/2");
+});
+test("accepted pitcher input snaps to exact mixture", async ({ page: p }) => {
+  await p.goto("/?m=5-3");
+  await p.click("#pick1");
+  const f = p.locator("#figure");
+  for (let i = 0; i < 9; i++) await f.press("ArrowRight");
+  await expect(f).toHaveAttribute("aria-valuenow", "450");
+  await p.click("#check");
+  await expect(p.locator(".formula")).toHaveText(
+    "0.1 × 150 ＋ 0.3 × 150 ＝ 60",
+  );
+  await expect(p.locator(".solution")).not.toContainText(
+    /135mL|165mL|ぴったりの れい/,
+  );
 });

@@ -10,6 +10,7 @@ export type Glass = {
   parts: number;
   caption: string;
 };
+const fraction = (v: R) => (v.d === 1n ? f(v) : v.n + "/" + v.d);
 export function buildFormula(m: Mission, r: Round) {
   const s = r.setup,
     one = q(1),
@@ -19,7 +20,11 @@ export function buildFormula(m: Mission, r: Round) {
     ? "g"
     : s.scales.includes("yen")
       ? "円"
-      : "";
+      : m.id === "3-3"
+        ? "ページ"
+        : m.id === "4-3"
+          ? "cm"
+          : "";
   const factor = q(s.tickValue ?? 1),
     base = q(s.baseTape ?? 1).mul(factor);
   const values = goals(r).map(rat),
@@ -89,38 +94,20 @@ export function buildFormula(m: Mission, r: Round) {
         right = c.div(d);
       return done(
         "あ " +
-          f(v) +
-          " ÷ " +
-          f(w) +
-          " ＝ " +
-          f(left) +
-          "\nい " +
-          f(c) +
-          " ÷ " +
-          f(d) +
-          " ＝ " +
-          f(right),
+          fraction(left) +
+          (left.sub(right).n > 0 ? " ＞ " : " ＜ ") +
+          "い " +
+          fraction(right),
         (left.sub(right).n > 0 ? "あ" : "い") + " のほうが こい",
-        "あの ジュースは 全体の " + f(v.div(v.add(w))),
-        "いの ジュースは 全体の " + f(c.div(c.add(d))),
+        "あの ジュースは 全体の " + fraction(v.div(v.add(w))),
+        "いの ジュースは 全体の " + fraction(c.div(c.add(d))),
       );
     }
     if (m.id === "5-2")
       return done(
-        f(a) +
-          "：" +
-          f(b) +
-          " ＝ x：" +
-          f(w) +
-          "\nx ＝ " +
-          f(a) +
-          " × " +
-          f(w) +
-          " ÷ " +
-          f(b) +
-          " ＝ " +
-          f(v),
+        "x ＝ " + f(a) + " × " + f(w) + " ÷ " + f(b) + " ＝ " + f(v),
         "水と同じ " + f(k) + "倍にする",
+        f(a) + "：" + f(b) + " ＝ x：" + f(w),
         f(b) + " × x ＝ " + f(a.mul(w)),
         "x ＝ " + f(a.mul(w)) + " ÷ " + f(b) + " ＝ " + f(v),
       );
@@ -157,25 +144,11 @@ export function buildFormula(m: Mission, r: Round) {
       ),
     );
     return done(
-      f(lo) +
-        " × " +
-        f(x) +
-        " ＋ " +
-        f(hi) +
-        " × " +
-        f(y) +
-        " ＝ " +
-        f(sum) +
-        "\n" +
-        f(sum) +
-        " ÷ " +
-        f(total) +
-        " ＝ " +
-        pct(sum.div(total)),
+      f(lo) + " × " + f(x) + " ＋ " + f(hi) + " × " + f(y) + " ＝ " + f(sum),
       "ジュースの量を合わせてからわる",
       pct(lo) + " 液の中に " + f(a) + "mL",
       pct(hi) + " 液の中に " + f(b) + "mL",
-      "合わせて " + f(sum) + "mL",
+      f(sum) + " ÷ " + f(total) + " ＝ " + pct(sum.div(total)),
     );
   }
   if (cups.length) {
@@ -202,7 +175,7 @@ export function buildFormula(m: Mission, r: Round) {
     const divide = (n: R) => f(n.mul(v)) + " ÷ " + f(n) + " ＝ " + f(v);
     if (cups.length > 1)
       return done(
-        divide(total) + "\n" + divide(other),
+        f(other.mul(v)) + " ÷ " + f(other) + " ＝ " + v.n + "/" + v.d,
         m.id === "1-3"
           ? "どちらも全体のはんぶんで同じこさ"
           : "分けてもこさは変わらない",
@@ -250,7 +223,13 @@ export function buildFormula(m: Mission, r: Round) {
     bar("もと", base);
     bar("くらべる", n);
     return done(
-      f(n) + " ÷ " + f(base) + " ＝ " + f(rate) + " ＝ " + pct(rate),
+      f(n) +
+        " ÷ " +
+        f(base) +
+        " ＝ " +
+        (rate.d > 4n && rate.d !== 5n ? fraction(rate) : f(rate)) +
+        " ＝ " +
+        pct(rate),
       "もとを１にそろえてくらべる",
       f(base) + " ÷ " + f(base) + " ＝ 1",
       f(rate) + " × 100 ＝ " + f(rate.mul(q(100))),
@@ -339,10 +318,13 @@ export function buildFormula(m: Mission, r: Round) {
     );
   }
   parts = Number(base.n);
+  const multiple = fraction(rate);
   return done(
-    eq,
+    "1 × " + multiple + " ＝ " + multiple,
     rate.n > rate.d ? "もとの長さが２つぶん" : "もとの長さのはんぶん",
-    f(result) + " ÷ " + f(base) + " ＝ " + f(rate),
-    f(rate) + "倍は " + pct(rate),
+    eq,
+    rate.n > rate.d
+      ? "もとを 1 とみると " + f(rate) + "ばい"
+      : "はんぶんは 1/2 ばい",
   );
 }

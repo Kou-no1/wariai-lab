@@ -9,6 +9,8 @@ try {
     "",
     "?m=1-1&mode=teacher",
     "?m=1-3",
+    "?m=3-3",
+    "?m=5-1",
     "?m=3-1",
     "?m=3-2",
     "?m=5-3",
@@ -105,6 +107,22 @@ try {
           await page.locator("#figure").getAttribute("role"),
           "slider",
         );
+        if (suffix === "?m=1-3") {
+          await page.locator("#clear").click({ timeout: 3000 });
+          const less = page.locator('[data-less="0"]');
+          assert.ok(await less.isDisabled());
+          await page.locator('[data-cup="0"]').click({ timeout: 3000 });
+          await less.click({ timeout: 3000 });
+          assert.ok(await less.isDisabled());
+          console.log("juice stepper PASS");
+        }
+        if (suffix === "?m=3-3" || suffix === "?m=5-1") {
+          assert.ok(
+            (await page.locator("#figure").textContent()).includes(
+              "1（ぜんぶ）",
+            ),
+          );
+        }
         if (["?m=1-3", "?m=3-1", "?m=3-2"].includes(suffix)) {
           const f = page.locator("#figure");
           await f.press("Home");
