@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WariaiLabMission",
+  "type": "object",
+  "required": [
+    "id",
+    "stage",
+    "play",
+    "rounds",
+    "hints",
+    "naming"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[1-5]-[1-4]$",
+      "examples": [
+        "1-3"
+      ]
+    },
+    "stage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "play": {
+      "enum": [
+        "pour",
+        "stretch"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/kidText",
+      "description": "マップに出す短い名前（10字以内）"
+    },
+    "adult": {
+      "type": "object",
+      "description": "おとなのレイヤー専用。子ども画面には出さない",
+      "properties": {
+        "aim": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string",
+          "examples": [
+            "小5"
+          ]
+        },
+        "courseRef": {
+          "type": "string",
+          "examples": [
+            "小5 C(3)"
+          ]
+        },
+        "courseRefStatus": {
+          "enum": [
+            "confirmed",
+            "estimate"
+          ]
+        },
+        "misconception": {
+          "type": "string"
+        }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "description": "[0]=やってみる, [1]=あれ？, [2]=もう1回, [3]=ほんものでも（任意）",
+      "items": {
+        "$ref": "#/$defs/round"
+      }
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "const": 1
+            },
+            "visual": {
+              "type": "string",
+              "description": "描画エフェクトID"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "const": 2
+            },
+            "text": {
+              "$ref": "#/$defs/kidText"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "const": 3
+            },
+            "demo": {
+              "type": "string",
+              "description": "見本アニメID"
+            }
+          }
+        }
+      ]
+    },
+    "naming": {
+      "type": "object",
+      "required": [
+        "text",
+        "picture"
+      ],
+      "properties": {
+        "term": {
+          "type": "string",
+          "examples": [
+            "わりあい"
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/kidText",
+          "description": "50字以内（スペース除く）"
+        },
+        "picture": {
+          "type": "string",
+          "description": "命名カードの絵ID"
+        }
+      }
+    },
+    "predict": {
+      "type": "boolean",
+      "description": "ミッション開始時に予想チップを出す（1-4, 3-4, 4-4, 5-3）"
+    }
+  },
+  "$defs": {
+    "kidText": {
+      "type": "object",
+      "required": [
+        "display",
+        "tts"
+      ],
+      "properties": {
+        "display": {
+          "type": "string",
+          "description": "分かち書き。漢字は {漢字|かんじ} 記法でルビ"
+        },
+        "tts": {
+          "type": "string",
+          "description": "読み上げ用のひらがな文"
+        },
+        "maxChars": {
+          "type": "integer"
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "required": [
+        "phase",
+        "setup",
+        "target",
+        "instruction"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "try",
+            "are",
+            "again",
+            "real"
+          ]
+        },
+        "instruction": {
+          "$ref": "#/$defs/kidText",
+          "description": "15〜25字"
+        },
+        "bubble": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/kidText"
+          },
+          "description": "あれ？の吹き出し。1行ずつ"
+        },
+        "predict": {
+          "type": "object",
+          "description": "操作前の予想チップ（1-4, 3-4, 4-4, 5-3）",
+          "properties": {
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/kidText"
+              },
+              "maxItems": 3
+            },
+            "correct": {
+              "type": "integer",
+              "description": "options の正解の添字（0始まり）"
+            }
+          }
+        },
+        "setup": {
+          "type": "object",
+          "description": "pour: cups / bottles / scales、stretch: baseTape / tape / scales",
+          "properties": {
+            "cups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "capacity": {
+                    "type": "number"
+                  },
+                  "juice": {
+                    "type": "number"
+                  },
+                  "water": {
+                    "type": "number"
+                  },
+                  "role": {
+                    "enum": [
+                      "sample",
+                      "mine",
+                      "source"
+                    ]
+                  },
+                  "concentration": {
+                    "type": "number"
+                  },
+                  "tag": {
+                    "type": "string",
+                    "description": "コップの見分け札（4-4の あ／い）"
+                  }
+                }
+              }
+            },
+            "pourUnit": {
+              "enum": [
+                "continuous",
+                "cup"
+              ]
+            },
+            "baseTape": {
+              "type": "number"
+            },
+            "tapeStart": {
+              "type": "number"
+            },
+            "unknownBase": {
+              "type": "boolean",
+              "description": "？のテープ（3-3, 5-1）"
+            },
+            "scales": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "ticks",
+                  "zeroOne",
+                  "zeroHundred",
+                  "tenths",
+                  "yen",
+                  "gram"
+                ]
+              }
+            },
+            "label": {
+              "$ref": "#/$defs/kidText"
+            },
+            "compareTape": {
+              "type": "number",
+              "description": "くらべる量のテープの長さ（baseTapeと同じ単位）。baseTapeを伸ばす倍率で同時に伸びる（2-1, 2-4）"
+            },
+            "tickValue": {
+              "type": "number",
+              "description": "1目盛り＝何g／何円か（gram・yenスケールの表示用。判定は目盛り数で行う）"
+            },
+            "mode": {
+              "enum": [
+                "cut"
+              ],
+              "description": "cut=テープは固定で、はさみの目印を動かす（4-3）。tick=目印の位置"
+            },
+            "knob": {
+              "type": "object",
+              "description": "つまみ式（5-4）。割引率=tick×step を times 回かけた結果が target.value",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "rate"
+                  ]
+                },
+                "step": {
+                  "type": "string",
+                  "examples": [
+                    "1/200"
+                  ]
+                },
+                "times": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "length",
+                "ratio",
+                "concentration",
+                "split",
+                "choice"
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "array"
+              ]
+            },
+            "tolerance": {
+              "type": "number",
+              "description": "ぴったり判定の幅（目標に対する比率）。既定0.03"
+            },
+            "closeBand": {
+              "type": "number",
+              "description": "おしいの幅。既定0.12"
+            }
+          }
+        },
+        "naiveAnswer": {
+          "type": [
+            "number",
+            "array"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "description": "あれ？で想定するつまずきの値。stretch=目盛り(tick)、pour(連続)=濃さ(0〜1)、pour(cup)/比=[ジュース,水]の配列。そこで止めたら専用の吹き出しを出す"
+        },
+        "bubbleOn": {
+          "enum": [
+            "naive",
+            "perfect"
+          ],
+          "description": "吹き出しを出す条件。naive=naiveAnswerで止めたとき、perfect=ぴったりの直後（既定: naiveAnswerがあればnaive、なければperfect）"
+        }
+      }
+    }
+  }
+}

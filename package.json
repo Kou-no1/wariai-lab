@@ -1,0 +1,22 @@
+{
+  "name": "wariai-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "audit": "node --import tsx scripts/audit-content.ts && node --import tsx scripts/audit-missions.ts",
+    "test": "vitest run tests/unit.test.ts",
+    "build": "vite build --base=./",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

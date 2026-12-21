@@ -1,0 +1,299 @@
+import { test, expect } from "@playwright/test";
+import ms from "../src/content/missions.json" with { type: "json" };
+test("full path", async ({ page: p }, info) => {
+  test.setTimeout(120000);
+  const external: string[] = [];
+  p.on("request", (r) => {
+    if (
+      new URL(r.url()).origin !== info.project.use.baseURL ||
+      !["document", "stylesheet", "script"].includes(r.resourceType())
+    )
+      external.push(r.url());
+  });
+  const click = (id: string) =>
+    info.project.name === "phone" ? p.tap("#" + id) : p.click("#" + id);
+  async function audit(name = "") {
+    expect(
+      await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(
+      await p.locator("button,input,[role=slider]").evaluateAll((es) =>
+        es
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return (
+              r.width < 48 ||
+              r.height < 48 ||
+              r.left < 0 ||
+              r.right > innerWidth ||
+              !e.ariaLabel
+            );
+          })
+          .map((e) => e.outerHTML),
+      ),
+    ).toEqual([]);
+    if (name)
+      await p.screenshot({
+        path: "shots/" + info.project.name + "-" + name + ".png",
+        fullPage: true,
+      });
+  }
+  await p.goto("/");
+  await audit("top");
+  await click("stretch");
+  const times: number[] = [];
+  const move = async (
+    t: number,
+    limit: number,
+    vertical: boolean,
+    h: number,
+  ) => {
+    const ms = await p.locator("#figure").evaluate(
+      async (el, [n, max, vert, height]) => {
+        const b = el.getBoundingClientRect(),
+          s = b.width / 320;
+        await new Promise(requestAnimationFrame);
+        const t = performance.now();
+        const e = {
+          bubbles: true,
+          clientX:
+            b.left +
+            (vert ? (height === 120 ? 68 : 160) : 16 + (288 * n) / max) * s,
+          clientY: b.top + (vert ? 185 - (height * n) / max : 123) * s,
+          pointerId: 1,
+        };
+        el.dispatchEvent(new PointerEvent("pointerdown", e));
+        el.dispatchEvent(new PointerEvent("pointerup", e));
+        if (el.getAttribute("aria-valuenow") !== String(n))
+          throw Error(el.outerHTML.slice(0, 200));
+        await new Promise(requestAnimationFrame);
+        return performance.now() - t;
+      },
+      [t, limit, +vertical, h],
+    );
+    times.push(ms);
+  };
+  for (const [idx, m] of ms.entries()) {
+    for (const [j, r] of (
+      m.rounds as import("../src/round").Round[]
+    ).entries()) {
+      await expect(p.locator("header b")).toContainText(m.id);
+      if (r.predict) {
+        await audit(m.id + "-predict");
+        await click("pick0");
+      }
+      await expect(p.locator("input")).toHaveCount(0);
+      const g = [r.target.value].flat(2) as number[];
+      if (
+        j === 0 &&
+        ["1-1", "1-2", "2-1", "2-2", "3-3", "4-3", "5-3", "5-4"].includes(m.id)
+      )
+        await audit(m.id);
+      if (idx === 18 && j > 0) await audit("5-3-round" + (j + 1));
+      if (idx === 2 && !j) {
+        await move(410, 1000, true, 160);
+        await click("check");
+        await expect(p.locator("h2")).toHaveText("おしい！");
+        await audit("1-3-close");
+        await click("retry");
+      }
+      if (idx === 0 && j === 1) {
+        await move(8, 12, false, 0);
+        await click("check");
+        await expect(p.locator(".line")).toHaveCount(2);
+        await click("retry");
+      }
+      if (r.setup.pourUnit === "cup") {
+        for (const [u, v] of g.entries()) {
+          const button = p.locator('[data-cup="' + u + '"]');
+          const mine = r.setup.cups!.filter((c) => c.role === "mine")[
+            Math.floor(u / 2)
+          ];
+          if (await button.count())
+            for (let z = (u % 2 ? mine.water : mine.juice) ?? 0; z < v; z++)
+              await button.evaluate((e) => (e as HTMLElement).click());
+        }
+        await click("check");
+      } else
+        for (const val of g) {
+          const t =
+            idx === 18
+              ? [500, 250, 750][j]
+              : idx === 19
+                ? [40, 20, 60][j]
+                : m.play === "pour"
+                  ? Math.round(val * 1000)
+                  : val;
+          await move(
+            t,
+            idx === 14
+              ? r.setup.baseTape!
+              : r.setup.compareTape
+                ? Math.max(
+                    m.max,
+                    Math.ceil(
+                      (m.max * r.setup.compareTape) / r.setup.baseTape!,
+                    ),
+                  )
+                : m.max,
+            m.play === "pour",
+            [3, 18].includes(idx) ? 120 : 160,
+          );
+          await click("check");
+        }
+      await expect(p.locator(".PERFECT")).toHaveCount(1);
+      if (r.predict)
+        await expect(p.locator(".answer")).toContainText(
+          r.predict.options[r.predict.correct].display,
+        );
+      await audit();
+      await click("next");
+    }
+    await audit(m.id + "-naming");
+    await click("next");
+    await audit(m.id + "-real");
+    if (idx === 19) {
+      await click("map");
+      await expect(p.locator(".pots div")).toHaveCount(5);
+      await audit();
+      await click("home");
+    } else await click("next");
+  }
+  expect(
+    await p.evaluate(
+      () => JSON.parse(localStorage.getItem("manabitane:wariai-lab:v1")!).done,
+    ),
+  ).toHaveLength(20);
+  console.log("frames", times.length, "maximum ms", Math.max(...times));
+  expect(Math.max(...times)).toBeLessThanOrEqual(100);
+  await click("pour");
+  await expect(p.locator("header b")).toContainText("1-3");
+  expect(external).toEqual([]);
+});
+test("teacher and reset", async ({ page: p }) => {
+  await p.goto("/");
+  await p.evaluate(() => {
+    localStorage.setItem("other", "ok");
+    localStorage.setItem("manabitane:wariai-lab:v1", '{"done":["1-2"]}');
+  });
+  const snapshot = () => p.evaluate(() => JSON.stringify(localStorage));
+  const before = await snapshot();
+  await p.goto("/?m=1-1&mode=teacher");
+  await p.locator("input").press("End");
+  await p.keyboard.press("ArrowLeft");
+  await p.keyboard.press("ArrowLeft");
+  await p.keyboard.press("ArrowLeft");
+  await p.keyboard.press("ArrowLeft");
+  await p.click("#check");
+  await expect(p.locator(".PERFECT")).toBeVisible();
+  await p.click("#mute");
+  expect(await snapshot()).toEqual(before);
+  await p.goto("/?m=bad");
+  await p.focus("#adult");
+  await p.keyboard.down("Enter");
+  await p.waitForTimeout(2100);
+  await p.keyboard.up("Enter");
+  await p.click("#reset");
+  await p.click("#confirm");
+  expect(await snapshot()).toBe('{"other":"ok"}');
+});
+test("direct drag and audio request", async ({ page: p }) => {
+  await p.addInitScript(() => {
+    const original = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (t) {
+      performance.mark("sound");
+      original.call(this, t);
+    };
+    document.addEventListener(
+      "pointerdown",
+      () => performance.mark("touch"),
+      true,
+    );
+  });
+  await p.goto("/?m=1-3");
+  const box = (await p.locator("#figure").boundingBox())!;
+  const x = box.x + box.width * 0.75;
+  await p.mouse.move(x, box.y + box.height * 0.8);
+  await p.mouse.down();
+  await p.mouse.move(x, box.y + box.height * 0.55);
+  await p.mouse.up();
+  expect(Number(await p.locator("#figure").getAttribute("aria-valuenow"))).toBe(
+    Math.round(((185 - 210 * 0.55) * 1000) / 160),
+  );
+  const ms = await p.evaluate(
+    () =>
+      performance.getEntriesByName("sound")[0].startTime -
+      performance.getEntriesByName("touch")[0].startTime,
+  );
+  console.log("audio request ms", ms);
+  expect(ms).toBeLessThanOrEqual(100);
+});
+test("hold and keyboard", async ({ page: p }) => {
+  await p.goto("/?m=1-3");
+  const b = p.locator("#figure");
+  await b.hover();
+  await p.mouse.down();
+  await p.waitForTimeout(420);
+  await p.mouse.up();
+  const n = Number(await b.getAttribute("aria-valuenow"));
+  expect(n).toBeGreaterThan(20);
+  await p.waitForTimeout(100);
+  await expect(b).toHaveAttribute("aria-valuenow", String(n));
+  await b.press("ArrowRight");
+  await expect(b).toHaveAttribute("aria-valuenow", String(n + 1));
+});
+test("visual feedback and adult guidance", async ({ page: p }) => {
+  await p.goto("/?m=1-1");
+  for (let k = 0; k < 4; k++) {
+    await p.click("#check");
+    await expect(p.locator("h2")).toHaveText("もうすこし");
+    if (k === 3) await expect(p.locator(".ghost")).toHaveCount(1);
+    await p.click("#retry");
+  }
+  await p.click("#home");
+  await p.focus("#adult");
+  await p.keyboard.down("Space");
+  await p.waitForTimeout(2100);
+  await p.keyboard.up("Space");
+  await p.locator("summary").first().click();
+  await expect(p.getByText(/平成29年告示/)).toBeVisible();
+  await expect(p.locator(".directory button")).toHaveCount(20);
+});
+test("5-2 can enter 11 and 12, retry, and solve", async ({ page: p }) => {
+  await p.goto("/?m=5-2");
+  const add = async (n: number) => {
+    for (let j = 0; j < n; j++)
+      await p
+        .locator('[data-cup="0"]')
+        .evaluate((el) => (el as HTMLElement).click());
+  };
+  await add(4);
+  await p.click("#check");
+  await p.click("#next");
+  await add(11);
+  await p.click("#check");
+  await expect(p.locator(".line")).toHaveCount(2);
+  await p.click("#retry");
+  await p.click("#clear");
+  await add(8);
+  await p.click("#check");
+  await expect(p.locator(".PERFECT")).toBeVisible();
+});
+test("5-3 complementary pitchers", async ({ page: p }) => {
+  await p.goto("/?m=5-3");
+  await p.click("#pick1");
+  const b = p.locator("#figure");
+  const box = (await b.boundingBox())!;
+  for (const [x, expected] of [
+    [68, 250],
+    [250, 750],
+  ]) {
+    await p.mouse.click(
+      box.x + (box.width * x) / 320,
+      box.y + (box.width * 155) / 320,
+    );
+    expect(
+      Math.abs(Number(await b.getAttribute("aria-valuenow")) - expected),
+    ).toBeLessThan(10);
+  }
+});

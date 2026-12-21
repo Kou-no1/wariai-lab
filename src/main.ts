@@ -1,0 +1,925 @@
+import "./style.css";
+import { q, RatioEngine as R, offset, surface } from "./RatioEngine";
+import list from "./content/missions.json";
+import copy from "./content/copy.json";
+const root = document.querySelector("main")!;
+const params = new URLSearchParams(location.search);
+const teacher = params.get("mode") === "teacher";
+const key = "manabitane:wariai-lab:v1";
+let cleared: string[] = [],
+  ruby = true,
+  sound = true,
+  failed = false;
+try {
+  const p = JSON.parse(localStorage.getItem(key) || "{}");
+  if (Array.isArray(p.done))
+    cleared = list.filter((x) => p.done.includes(x.id)).map((x) => x.id);
+  ruby = p.ruby !== false;
+  sound = p.sound !== false;
+} catch {
+  failed = true;
+}
+function save() {
+  if (!teacher)
+    try {
+      localStorage.setItem(key, JSON.stringify({ done: cleared, ruby, sound }));
+    } catch {
+      failed = true;
+    }
+}
+const word = (k: string) => copy[k as keyof typeof copy];
+const label = (k: string) =>
+  word(k).display.replace(
+    /\{(.+?)\|(.+?)\}/g,
+    ruby ? "<ruby>$1<rt>$2</rt></ruby>" : "$1",
+  );
+const btn = (id: string, k = id, extra = "", art = "") =>
+  `<button id="${id}" aria-label="${word(k).tts}" ${extra}>${art}${label(k)}</button>`;
+const svg = (body: string, h = 210) =>
+  `<svg aria-hidden="true" viewBox="0 0 320 ${h}">${body}</svg>`;
+const seed = svg(
+  '<path fill="#56bd83" d="M160 88Q76 94 82 23Q154 15 160 88Q162 8 242 17Q239 83 160 88"/><path class="wave" d="M220 154Q267 154 263 90" fill="none" stroke="#315c60" stroke-width="17" stroke-linecap="round"/><ellipse cx="160" cy="140" rx="78" ry="65" fill="#ffe198" stroke="#264654" stroke-width="6"/><g fill="#fff" stroke="#264654" stroke-width="3"><circle cx="146" cy="134" r="15"/><circle cx="201" cy="134" r="15"/></g><g fill="#163e50"><circle cx="153" cy="141" r="7"/><circle cx="208" cy="141" r="7"/></g><path d="M164 165q13 14 25-3" stroke="#264654" stroke-width="8" stroke-linecap="round" fill="none"/>',
+);
+function cup(r: R, x: number, w: number, h: number) {
+  const y = surface(r, 185, h).svg();
+  return `<g transform="translate(${x} 0)"><rect y="${185 - h}" width="${w}" height="${h}" fill="#a5e6fa"/><rect class="liquid" y="${y}" width="${w}" height="${offset(r, h).svg()}" fill="#ff9166"/><path d="M0 ${178 - h}V185H${w}V${178 - h}" stroke="#25495b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M0 ${y}h${w}" stroke="#b84928" stroke-width="3"/></g>`;
+}
+function tape(n: number, y: number, max: number, color: string) {
+  const w = offset(q(n, max), 288).svg();
+  return (
+    `<rect x="16" y="${y}" width="288" height="44" rx="9" fill="#e7edf0"/><rect class="bar" x="16" y="${y}" width="${w}" height="44" rx="6" fill="${color}"/>` +
+    Array.from(
+      { length: max + 1 },
+      (_, i) =>
+        `<path d="M${16 + offset(q(i, max), 288).svg()} ${y + 45}v12" stroke="#365768" stroke-width="2"/>`,
+    ).join("")
+  );
+}
+let prediction = "";
+let i = list.findIndex((x) => x.id === params.get("m")),
+  tick = 0;
+type State =
+  | "IDLE"
+  | "PREDICT"
+  | "DRAGGING"
+  | "JUDGE"
+  | "CLOSE"
+  | "PERFECT"
+  | "NAMING"
+  | "REAL"
+  | "NEXT";
+let state: State = "IDLE",
+  adult = false,
+  confirming = false;
+let round = 0,
+  misses = 0,
+  bubbles = 0;
+let ctx: AudioContext | undefined;
+function beep(win = false) {
+  if (!sound || !window.AudioContext) return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") void ctx.resume();
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.frequency.value = win ? 880 : 410;
+    g.gain.value = 0.045;
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.1);
+  } catch {}
+}
+const controls = () =>
+  btn("mute", "mute", `aria-pressed="${sound}"`) +
+  (window.speechSynthesis
+    ?.getVoices()
+    .some((v) => v.localService && v.lang.startsWith("ja"))
+    ? btn("read")
+    : "");
+function top() {
+  return `<div class="mascot">${seed}</div><h1>${label("brand")}</h1><p>${label("catch")}</p><section>${btn("pour", "pour", "", svg(cup(q(3, 5), 99, 122, 162)))}${btn("stretch", "stretch", cleared.length ? "" : 'class="glow"', svg(tape(4, 34, 10, "#45bba9") + tape(8, 130, 10, "#ffad52")))}</section><footer>${btn("adult", "adult", 'aria-description="' + word("gate").tts + '"')}</footer>`;
+}
+import {
+  actual,
+  evaluate,
+  goals,
+  mixed,
+  rat,
+  type Round,
+  type Kid,
+  type Predict,
+} from "./round";
+import { cards } from "./cards";
+import { notice } from "./notice";
+const m = () => list[i],
+  data = (): Round => m().rounds[round],
+  setup = () => data().setup;
+const pour = () => m().play === "pour",
+  discrete = () => setup().pourUnit === "cup";
+const base = () => setup().baseTape ?? 1000;
+const max = () => (setup().mode === "cut" ? base() : m().max);
+const ask = () =>
+  data().predict ??
+  (round === 0 &&
+  typeof (m() as { predict?: boolean | Predict }).predict === "object"
+    ? (m() as unknown as { predict: Predict }).predict
+    : undefined);
+const kid = (k: Kid) =>
+  k.display.replace(
+    /\{(.+?)\|(.+?)\}/g,
+    ruby ? "<ruby>$1<rt>$2</rt></ruby>" : "$1",
+  );
+let checkpoint = 0,
+  amounts: number[] = [],
+  assisted = teacher,
+  story = false;
+const score = () =>
+  evaluate(data(), discrete() ? amounts : [tick], checkpoint, m().tolerance);
+function resetRound() {
+  misses = 0;
+  prediction = "";
+  checkpoint = 0;
+  story = false;
+  tick = setup().tapeStart ?? 0;
+  amounts =
+    setup()
+      .cups?.filter((c) => c.role === "mine")
+      .flatMap((c) => [c.juice ?? 0, c.water ?? 0]) ?? [];
+  state = ask() ? "PREDICT" : "IDLE";
+}
+function start(j: number) {
+  i = j;
+  round = bubbles = 0;
+  adult = confirming = false;
+  state = "IDLE";
+  if (i >= 0) resetRound();
+  render();
+}
+const hand = (x: number, y: number, size: number) =>
+  `<g aria-hidden="true" transform="translate(${x} ${y - 10}) scale(${size / 32})"><path d="M-6 14 -15 3Q-18-3-12-3L-7 1V-15Q-7-21-1-18L0-6Q4-9 6-5Q10-7 12-3Q17-4 16 3L13 14Z" fill="#ffda78" stroke="#193e4a" stroke-width="2" stroke-linejoin="round"/><path d="M0-5v5m6-4v5m6-3v5" stroke="#824932" stroke-width="1.5"/></g>`;
+const txt = (x: number, y: number, s: string | number, size = 15) =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="#163e50">${s}</text>`;
+const line = (x: number, y: number, X: number, Y: number) =>
+  `<path d="M${x} ${y}L${X} ${Y}" stroke="#533784" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+const rect = (x: number, y: number, w: number, h: number, color: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${color}"/>`;
+const orange = "#ffad52",
+  green = "#45bba9",
+  blue = "#99d9fa";
+const num = (v: R) => {
+  const n = (v.n * 10000n) / v.d;
+  return (
+    String(n / 10000n) +
+    (n % 10000n
+      ? "." +
+        String(n % 10000n)
+          .padStart(4, "0")
+          .replace(/0+$/, "")
+      : "")
+  );
+};
+function capacity(j: number) {
+  const c = setup().cups!.filter((c) => c.role === "mine")[j];
+  return c.capacity!;
+}
+function spanForInput() {
+  const s = setup();
+  return s.compareTape
+    ? Math.max(max(), Math.ceil((max() * s.compareTape) / base()))
+    : max();
+}
+function figure() {
+  const s = setup(),
+    r = data(),
+    g = goals(r),
+    v = actual(r, tick),
+    bad = state === "CLOSE",
+    idle = state === "IDLE",
+    a = score(),
+    arrow = a.low ? "▲" : "▼";
+  let art = "";
+  if (discrete()) {
+    const samples = s.cups!.filter((c) => c.role === "sample");
+    samples.forEach((c, j) => {
+      const x = samples.length === 1 ? 160 : 80 + j * 160,
+        cap = capacity(j),
+        u = amounts[j * 2],
+        w = amounts[j * 2 + 1];
+      const height = (n: number) => offset(q(n, cap), 114).svg();
+      art +=
+        txt(x, 22, (c.tag ?? "") + " " + c.juice + " : " + c.water) +
+        rect(x - 38, 42, 76, 114, "#e1ebef") +
+        rect(x - 38, 156 - height(u + w), 76, height(w), blue) +
+        rect(x - 38, 156 - height(u), 76, height(u), orange) +
+        txt(x, 181, u + " : " + w, 18);
+      if (bad && Math.floor(a.wrong / 2) === j) {
+        const y = 156 - height(g[j * 2] + (a.wrong % 2 ? g[j * 2 + 1] : 0));
+        art += line(x - 43, y, x + 43, y) + txt(x + 56, y + 4, arrow);
+      }
+    });
+    return svg(art, 190);
+  }
+  if (pour()) {
+    const h = m().id === "1-4" ? 120 : 160;
+    const f = q(tick, 1000);
+    if (m().stage === 1)
+      art =
+        m().id === "1-4"
+          ? cup(q(1, 2), 10, 120, 150) +
+            [150, 205, 260].map((x) => cup(f, x, 50, h)).join("")
+          : cup(q(1, 2), 30, 80, 120) + cup(f, 170, 120, h);
+    else if (mixed(r)) {
+      const n = f.mul(q(300));
+      // The mixture stays at 300 mL. The adjacent gauge measures concentration.
+      const level = (c: R) => surface(c.div(q(2, 5)), 170, 90).svg();
+      const y = level(v),
+        target = level(rat(g[0]));
+      const shade = offset(f, 55).svg();
+
+      art =
+        txt(67, 22, "10%") +
+        txt(250, 22, "30%") +
+        cup(f, 30, 74, 120)
+          .replace("#a5e6fa", "#eff4f7")
+          .replace("#ff9166", "#ffce99") +
+        cup(q(1).sub(f), 213, 74, 120).replace("#a5e6fa", "#eff4f7") +
+        txt(67, 53, num(n) + "mL") +
+        txt(250, 53, num(q(300).sub(n)) + "mL") +
+        txt(158, 22, "◎ " + num(rat(g[0]).mul(q(100))) + "%", 16) +
+        txt(158, 53, "いま " + num(v.mul(q(100))) + "%", 16) +
+        rect(119, 80, 48, 90, "rgb(255," + (126 + shade) + ",94)") +
+        '<path d="M119 74v96h48V74" stroke="#24455a" fill="none" stroke-width="3"/>' +
+        rect(177, 80, 15, 90, "#e4ecef") +
+        rect(177, y, 15, 170 - y, green) +
+        line(115, target, 199, target) +
+        `<path d="M203 ${target - 5}l-9 5 9 5Z" fill="#533784"/>` +
+        txt(157, 201, "300 mL", 14);
+    } else {
+      art = cup(f, 107, 106, h);
+      for (let j = 0; j <= 10; j++) {
+        let y = 185 - 16 * j;
+        art +=
+          (j % 5 === 0 ? txt(70, y + 5, num(q(j, 10)), 17) : "") +
+          txt(
+            255,
+            y + 4,
+            s.scales.includes("tenths") ? j + "わり" : j * 10 + "%",
+            j % 5 === 0 ? 16 : 14,
+          ) +
+          line(98, y, 110, y) +
+          line(210, y, 222, y);
+      }
+    }
+    if (bad) {
+      const y = surface(
+        mixed(r) ? q(3, 10).sub(rat(g[0])).mul(q(5)) : rat(g[0]),
+        185,
+        mixed(r) ? 120 : h,
+      ).svg();
+      const x = mixed(r) ? 26 : m().stage === 1 ? 150 : 103;
+      art +=
+        line(x, y, x + (mixed(r) ? 84 : m().stage === 1 ? 155 : 115), y) +
+        txt(x - 14, y + 5, mixed(r) ? (a.low ? "▼" : "▲") : arrow);
+    }
+    if (idle)
+      art += hand(
+        mixed(r) ? 68 : pour() && m().stage === 1 ? 220 : 160,
+        124,
+        32,
+      );
+    return svg(art);
+  }
+  if (s.knob) {
+    const price = q(base()),
+      factor = q(1).sub(q(tick).mul(rat(s.knob.step)));
+    [q(1), factor, v].forEach((z, j) => {
+      art +=
+        rect(16, 10 + 44 * j, offset(z, 193).svg(), 31, j ? orange : green) +
+        (j ? txt(32, 32 + 44 * j, j === 1 ? "①" : "②", 21) : "") +
+        txt(263, 31 + 44 * j, num(price.mul(z)) + "円", 14);
+    });
+    art +=
+      rect(16, 166, 288, 9, "#cedee4") +
+      `<circle cx="${16 + offset(q(tick, max()), 288).svg()}" cy="170" r="14" fill="#10645a"/>` +
+      txt(160, 206, num(q(tick).mul(rat(s.knob.step)).mul(q(100))) + "%");
+    if (idle) art += hand(37, 204, 24);
+    if (bad) {
+      const x = 16 + offset(rat(g[0]), 193).svg();
+      art += line(x, 88, x, 135) + txt(160, 156, a.low ? "◀" : "▶");
+    }
+    return svg(art);
+  }
+  const unit = s.scales.includes("yen")
+    ? "円"
+    : s.scales.includes("gram")
+      ? "g"
+      : "";
+  const scaled = (n: number) => num(q(n).mul(q(s.tickValue ?? 1))) + unit;
+  const b = checkpoint ? g[checkpoint - 1] : base();
+  const span = s.compareTape
+    ? Math.max(max(), Math.ceil((max() * s.compareTape) / b))
+    : max();
+  const width = (n: number) => offset(q(n, span), 288).svg();
+  const x = 16 + width(tick),
+    gx = 16 + width(g[checkpoint]);
+  if (m().stage === 1) {
+    art =
+      tape(b, 32, max(), green) +
+      `<g class="${idle && i === 0 && !round && !cleared.length ? "pulse" : ""}">` +
+      tape(tick, 127, max(), orange) +
+      "</g>" +
+      txt(160, 22, i === 0 ? "×2" : "½", 21);
+    const piece = i === 0 ? b : b / 2;
+    for (let j = 0; j < (i === 0 ? 2 : 1); j++)
+      art += `<rect x="${16 + j * width(piece)}" y="121" width="${width(piece)}" height="56" rx="7" fill="#24887b" fill-opacity=".13" stroke="#317c79" stroke-dasharray="5 4"/>`;
+  } else if (s.compareTape) {
+    const y = offset(q(tick).mul(q(s.compareTape, b)).div(q(span)), 288).svg();
+    art =
+      rect(16, 40, width(tick), 34, green) +
+      rect(16, 115, y, 34, orange) +
+      txt(95, 29, b + " → " + num(q(tick, 40))) +
+      txt(
+        119,
+        106,
+        s.compareTape + " → " + num(q(tick, 40).mul(q(s.compareTape, b))),
+      ) +
+      line(gx, 29, gx, 166) +
+      txt(gx, 19, "1");
+    if (m().id === "2-1" && round === 1)
+      art += txt(
+        150,
+        199,
+        "A  0.6     B  " + num(q(tick, 40).mul(q(s.compareTape, b))),
+      );
+  } else if (s.mode === "cut") {
+    art =
+      rect(16, 88, 288, 48, green) +
+      rect(16, 88, width(tick), 48, orange) +
+      txt(160, 35, tick + " : " + (b - tick), 23) +
+      line(x, 66, x, 158) +
+      txt(x, 79, "✂", 28);
+  } else {
+    art =
+      rect(16, 36, width(b), 33, green) +
+      rect(16, 124, width(tick), 33, orange) +
+      txt(160, 25, scaled(b)) +
+      txt(160, 105, (s.unknownBase ? "？ = " : "") + scaled(tick), 19);
+    if (s.unknownBase) {
+      const ratio = q(b, g[0]);
+      const xx = 16 + offset(q(tick, span).mul(ratio), 288).svg();
+      art +=
+        line(16 + width(b), 30, 16 + width(b), 161) +
+        line(xx, 118, xx, 168) +
+        txt(xx, 187, num(ratio));
+    }
+  }
+  if (bad) art += line(gx, 75, gx, 178) + txt(160, 198, a.low ? "▶" : "◀", 20);
+  else if (idle)
+    art += hand(Math.min(298, Math.max(x, 25)), s.unknownBase ? 157 : 181, 28);
+  return svg(art);
+}
+function real() {
+  const drawings = [
+    '<path d="M65 56Q160 272 255 56" fill="none" stroke="#229483" stroke-width="8"/>' +
+      rect(55, 26, 15, 45, orange) +
+      rect(249, 26, 15, 45, orange),
+    '<circle cx="160" cy="100" r="76" fill="#ffd276" stroke="#db9047" stroke-width="7"/>' +
+      [120, 200]
+        .map((x) =>
+          [72, 129]
+            .map((y) => `<circle cx="${x}" cy="${y}" r="14" fill="tomato"/>`)
+            .join(""),
+        )
+        .join("") +
+      line(160, 18, 160, 182),
+    cup(q(1, 2), 45, 74, 95) + cup(q(1, 2), 165, 104, 155),
+    [55, 160, 265]
+      .map(
+        (x) =>
+          `<path d="M${x - 45} 90a45 45 0 0 0 90 0" fill="#af5740"/><ellipse cx="${x}" cy="90" rx="45" ry="12" fill="#edbe7b"/>`,
+      )
+      .join(""),
+  ];
+  return svg(
+    drawings[i] ??
+      '<g text-anchor="middle" font-size="29" stroke-width="3" fill="#244555">' +
+        cards[i - 4] +
+        "</g>",
+  );
+}
+function game() {
+  const r = data(),
+    s = setup(),
+    miss = state === "CLOSE",
+    hit = state === "PERFECT",
+    play = state === "IDLE" || state === "DRAGGING",
+    a = score();
+  const title = miss
+    ? label(a.near ? "close" : "far")
+    : hit
+      ? label("perfect")
+      : state === "NAMING"
+        ? label("found")
+        : state === "REAL"
+          ? label("real")
+          : m().id === "1-2" && round === 1
+            ? label("decimal")
+            : kid(r.instruction);
+  const choices = ask();
+  const answer =
+    hit && choices
+      ? '<p class="answer">' +
+        (Number(prediction) === choices.correct ? "✓ " : "→ ") +
+        kid(choices.options[choices.correct]) +
+        "</p>"
+      : "";
+  const bubble = story
+    ? r.bubble?.map((k) => '<span class="line">' + kid(k) + "</span>").join("")
+    : "";
+  const tag =
+    m().id === "1-2" && round === 1
+      ? ""
+      : discrete() && s.cups?.some((c) => c.role === "mine" && c.juice)
+        ? "×2"
+        : s.label
+          ? kid(s.label)
+          : m().stage === 1
+            ? pour()
+              ? label("sample") + "　" + label("mine")
+              : label("sample") + " ↓ " + label("mine")
+            : "";
+  const help =
+    assisted && !discrete() && play
+      ? `<div class="slider">${btn("minus")}<input aria-label="${word(m().kind).tts}" type="range" max="${max()}" value="${tick}">${btn("plus")}</div>`
+      : "";
+  const buttons = amounts
+    .map((n, j) => {
+      const c = s.cups!.filter((c) => c.role === "mine")[Math.floor(j / 2)];
+      if (j % 2 && c.water && !c.juice) return "";
+      return `<button data-cup="${j}" aria-label="${c.tag ?? ""}${word(j % 2 ? "water" : "syrup").tts} ${n}">${c.tag ?? ""}${j % 2 ? "💧" : "🍊"} ${n} ＋</button>`;
+    })
+    .join("");
+  const edit = discrete()
+    ? '<div class="cups">' + buttons + btn("clear", "retry") + "</div>"
+    : "";
+  const action = play
+    ? edit + help + btn("check")
+    : miss
+      ? `<aside>${seed}<strong>${discrete() ? (a.wrong % 2 ? "💧" : "🍊") : label(a.low ? (pour() ? "pale" : "shorter") : pour() ? "dark" : "longer")}${bubble || ""}</strong></aside>${misses >= 3 ? "<p>" + kid(m().hints[1].text!) + "</p>" : ""}${btn("retry")}`
+      : hit
+        ? answer + (bubble || "") + btn("next", round === 2 ? "found" : "next")
+        : choices?.options
+            .map(
+              (o, j) =>
+                `<button id="pick${j}" aria-label="${o.tts}"><i style="background:${["#cf6132", "#faac55", "#ffe1a4"][j]}"></i>${kid(o)}</button>`,
+            )
+            .join("");
+  return `<header>${btn("home")}<b>${m().id}　${s.mode === "cut" || m().id === "3-2" || m().id === "2-3" || (m().id === "1-2" && round === 1) ? "" : label(m().titleKey)}</b>${controls()}</header><article class="${state}"><h2 role="status">${title}</h2>${state === "NAMING" || state === "REAL" ? `<div class="mini">${state === "REAL" ? real() : figure()}</div><p>${state === "REAL" ? label(m().real) : kid(m().naming.text)}</p>${btn("next", state === "REAL" ? "next" : "real")}${state === "REAL" ? btn("map") : ""}` : `<div class="legend">${tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`;
+}
+function plain(el: Element) {
+  const node = el.cloneNode(true) as Element;
+  node.querySelectorAll("rt").forEach((rt) => rt.remove());
+  return node.textContent;
+}
+function garden() {
+  const pots = Array.from({ length: 5 }, (_, j) => {
+    const leaves = list
+      .slice(4 * j, 4 * j + 4)
+      .map(
+        (x, n) =>
+          '<ellipse cx="' +
+          (n % 2 ? 202 : 118) +
+          '" cy="' +
+          (n < 2 ? 101 : 52) +
+          '" rx="48" ry="23" fill="' +
+          (cleared.includes(x.id) ? "#35a172" : "#dae7de") +
+          '"/>',
+      )
+      .join("");
+    return (
+      "<div>" +
+      svg(
+        '<path d="M160 155V41" stroke="#418b6b" stroke-width="9"/>' +
+          leaves +
+          '<path d="M81 135h158l-19 70H100z" fill="#ffca84"/>' +
+          txt(160, 187, j + 1, 42),
+      ) +
+      "</div>"
+    );
+  }).join("");
+  return (
+    btn("home") +
+    "<h2>" +
+    label("map") +
+    '</h2><div class="pots">' +
+    pots +
+    '</div><div class="directory">' +
+    list
+      .map((x, j) =>
+        btn(
+          "go" + j,
+          x.titleKey,
+          "",
+          "<small>" +
+            x.id +
+            (cleared.includes(x.id) ? " ✓ " : " ") +
+            "</small>",
+        ),
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function guidance() {
+  return (
+    "<details><summary>学習指導要領との対応</summary><p>" +
+    notice +
+    "</p>" +
+    list
+      .map(
+        (x, j) =>
+          "<p>" +
+          x.id +
+          "　" +
+          label(x.titleKey) +
+          "　" +
+          (x.adult?.courseRef ?? (j < 2 ? "小4 C(2)" : "小5 C(3)")) +
+          "</p>",
+      )
+      .join("") +
+    "</details><details><summary>小5・45分の授業例</summary><p>0〜5分　2-1で10回中6回と8回中5回の記録を見せ、どちらが上手か予想します。</p><p>5〜15分　各自でテープを1まで伸ばします。</p><p>15〜22分　Bが上回った理由を隣同士で話します。</p><p>22〜30分　別の記録を紙に描いて比べます。</p><p>30〜37分　命名カードを読み、気づきを一行書きます。</p><p>37〜45分　学級の記録に置き換えて考えます。</p></details><details><summary>家庭での声かけ</summary><p>「どっちが濃いと思う？」「さっきと何が違った？」「家のジュースでも同じかな？」と聞いてみてください。速さを競わず、基準をそろえた手の動きをほめましょう。</p></details>"
+  );
+}
+function render() {
+  stop();
+  root.innerHTML =
+    (teacher ? label("teacher") : "") +
+    (failed ? label("off") : "") +
+    (adult
+      ? btn("home") +
+        btn("ruby", "ruby", `aria-pressed="${ruby}"`) +
+        (teacher ? "" : btn(confirming ? "confirm" : "reset")) +
+        guidance() +
+        '<div class="directory">' +
+        list
+          .map((x, j) =>
+            btn("go" + j, x.titleKey, "", "<small>" + x.id + " </small>"),
+          )
+          .join("") +
+        "</div>"
+      : i === -2
+        ? garden()
+        : i < 0
+          ? top()
+          : game());
+  root.dataset.state = state;
+  describe();
+  if (!adult && i >= 0) {
+    const r = data();
+    const say = (selector: string, k?: Kid) => {
+      if (k) root.querySelector(selector)?.setAttribute("aria-label", k.tts);
+    };
+    if (state === "IDLE" || state === "DRAGGING" || state === "PREDICT")
+      say(
+        "h2",
+        m().id === "1-2" && round === 1 ? word("decimal") : r.instruction,
+      );
+    if (setup().label) say(".legend", setup().label);
+    if (state === "NAMING") say(".mini+p", m().naming.text);
+    r.bubble?.forEach((k, j) => say(".line:nth-of-type(" + (j + 1) + ")", k));
+  }
+  root.tabIndex = -1;
+  root.focus({ preventScroll: true });
+}
+function describe() {
+  const el = root.querySelector("[role=slider]");
+  if (!el) return;
+  el.setAttribute("aria-valuenow", String(tick));
+  const s = setup(),
+    val = actual(data(), tick);
+  let spoken = pour() ? num(val.mul(q(100))) + "%" : String(tick);
+  if (s.knob)
+    spoken =
+      num(q(tick).mul(rat(s.knob.step)).mul(q(100))) +
+      "% 、" +
+      num(q(base()).mul(val)) +
+      "えん";
+  else if (s.tickValue)
+    spoken =
+      num(q(tick).mul(q(s.tickValue))) +
+      (s.scales.includes("yen") ? "えん" : "ぐらむ");
+  else if (s.compareTape)
+    spoken =
+      num(q(tick, 40)) + "、" + num(q(tick, 40).mul(q(s.compareTape, base())));
+  else if (s.mode === "cut") spoken = tick + "たい" + (base() - tick);
+  else if (mixed(data()))
+    spoken = num(q(tick, 1000).mul(q(300))) + "みりりっとる、" + spoken;
+  el.setAttribute("aria-valuetext", spoken);
+}
+function update(n: number) {
+  state = "DRAGGING";
+  tick = Math.min(max(), Math.max(0, n));
+  root.dataset.state = state;
+  const input = root.querySelector("input");
+  if (input) input.value = String(tick);
+  root.querySelector("#figure")!.innerHTML = figure();
+  describe();
+  beep();
+}
+root.oninput = (e) => update(+(e.target as HTMLInputElement).value);
+function ghost() {
+  const r = data(),
+    goal = goals(r)[checkpoint];
+  let x = 16 + offset(rat(goal).div(q(max())), 288).svg(),
+    y = 140,
+    X = 16 + offset(q(tick, max()), 288).svg(),
+    Y = 140;
+  if (discrete()) {
+    x = amounts.length === 2 ? 160 : score().wrong >= 2 ? 240 : 80;
+    y = 75;
+    X = x;
+    Y = 170;
+  } else if (pour()) {
+    x = X = mixed(r) ? 69 : 160;
+    const level = (n: R) =>
+      surface(n, 185, mixed(r) || m().id === "1-4" ? 120 : 160).svg();
+    y = level(mixed(r) ? q(3, 10).sub(rat(goal)).mul(q(5)) : rat(goal));
+    Y = level(q(tick, 1000));
+  } else if (setup().knob) {
+    const ideal = Array.from({ length: max() + 1 }, (_, v) => v).find((v) =>
+      R.judge(actual(r, v), rat(goal)),
+    )!;
+    x = 16 + offset(q(ideal, max()), 288).svg();
+    y = Y = 165;
+  } else x = 16 + offset(q(goal, spanForInput()), 288).svg();
+  return (
+    '<g class="ghost" style="--dx:' +
+    (X - x) +
+    "px;--dy:" +
+    (Y - y) +
+    'px">' +
+    hand(x, y, 28) +
+    "</g>"
+  );
+}
+function judge() {
+  state = "JUDGE";
+  const a = score(),
+    ok = a.wrong < 0;
+  if (ok && a.more) {
+    checkpoint++;
+    state = "IDLE";
+    beep(true);
+    render();
+    return;
+  }
+  state = ok ? "PERFECT" : "CLOSE";
+  story = a.bubble && bubbles < 3;
+  if (story) bubbles++;
+  if (!ok) misses++;
+  if (ok && round === 2 && !teacher && !cleared.includes(m().id)) {
+    cleared.push(m().id);
+    save();
+  }
+  beep(ok);
+  render();
+  if (!ok && misses >= 4)
+    root.querySelector("#figure svg")?.insertAdjacentHTML("beforeend", ghost());
+  if (ok && !pour() && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    root
+      .querySelector("#figure")
+      ?.animate([{ transform: "scale(.98)" }, { transform: "scale(1)" }], 150);
+}
+let active = -1,
+  stream = 0,
+  timer = 0,
+  ox = 0,
+  oy = 0,
+  held = false;
+function stop() {
+  clearTimeout(timer);
+  clearInterval(stream);
+  stream = 0;
+  active = -1;
+}
+function drag(e: PointerEvent) {
+  const b = root.querySelector("#figure")!.getBoundingClientRect();
+  const x = ((e.clientX - b.left) * 320) / b.width,
+    y = ((e.clientY - b.top) * 320) / b.width;
+  const pos = pour()
+    ? (185 - y) / (mixed(data()) || m().id === "1-4" ? 120 : 160)
+    : (x - 16) / 288;
+  update(
+    Math.round((mixed(data()) && x > 200 ? 1 - pos : pos) * spanForInput()),
+  );
+}
+root.onpointerdown = (e) => {
+  if ((e.target as Element).closest("#adult")) {
+    hold();
+    return;
+  }
+  if (!(e.target as Element).closest("[role=slider]")) return;
+  active = e.pointerId;
+  ox = e.clientX;
+  oy = e.clientY;
+  held = false;
+  if (e.isTrusted) root.setPointerCapture(active);
+  if (!pour()) drag(e);
+  else {
+    beep();
+    root.querySelector("#figure")!.classList.add("press");
+    const box = root.querySelector("#figure")!.getBoundingClientRect();
+    const inc =
+      mixed(data()) && ((ox - box.left) * 320) / box.width > 200 ? -10 : 10;
+    timer = window.setTimeout(() => {
+      held = true;
+      update(tick + inc);
+      stream = window.setInterval(() => {
+        if (tick + inc >= 0 && tick + inc <= 1000) update(tick + inc);
+      }, 40);
+    }, 220);
+  }
+};
+root.onpointermove = (e) => {
+  if (
+    active === e.pointerId &&
+    Math.hypot(e.clientX - ox, e.clientY - oy) > 4
+  ) {
+    held = true;
+    clearInterval(stream);
+    clearTimeout(timer);
+    drag(e);
+  }
+};
+root.onpointerup = (e) => {
+  if (e.pointerId === active) {
+    if (!held && pour()) drag(e);
+    root.querySelector("#figure")?.classList.remove("press");
+    stop();
+  }
+};
+function hold() {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    adult = true;
+    assisted = true;
+    render();
+  }, 2000);
+}
+root.onkeydown = (e) => {
+  const id = (e.target as Element).id;
+  if (id === "figure" && (state === "IDLE" || state === "DRAGGING")) {
+    const key = e.key;
+    if (key === "Enter" || key === " ") {
+      e.preventDefault();
+      judge();
+      return;
+    }
+    const next: Record<string, number> = {
+      ArrowLeft: tick - 1,
+      ArrowRight: tick + 1,
+      ArrowUp: tick + 1,
+      ArrowDown: tick - 1,
+      Home: 0,
+      End: max(),
+      PageUp: tick + 10,
+      PageDown: tick - 10,
+    };
+    if (Object.hasOwn(next, key)) {
+      e.preventDefault();
+      update(next[key]);
+    }
+  }
+  if (id === "adult" && ["Enter", " "].includes(e.key) && !e.repeat) hold();
+  if (e.key === "Escape") start(-1);
+};
+for (const event of ["pointercancel", "blur", "pointerup", "keyup"])
+  window.addEventListener(event, stop);
+root.onclick = (e) => {
+  const b = (e.target as Element).closest("button");
+  if (!b) return;
+  const id = b.id;
+  if (id.startsWith("pick")) {
+    prediction = id.slice(4);
+    state = "IDLE";
+    render();
+    return;
+  }
+  if (b.dataset.cup) {
+    const j = Number(b.dataset.cup),
+      k = Math.floor(j / 2);
+    if (amounts[2 * k] + amounts[2 * k + 1] < capacity(k)) amounts[j]++;
+    state = "DRAGGING";
+    render();
+    document
+      .querySelector<HTMLButtonElement>('[data-cup="' + j + '"]')
+      ?.focus();
+    beep();
+    return;
+  }
+  if (id === "clear") {
+    const previous = prediction;
+    resetRound();
+    prediction = previous;
+    state = "IDLE";
+    render();
+    return;
+  }
+  if (id.startsWith("go")) return start(+id.slice(2));
+  switch (id) {
+    case "map":
+      return start(-2);
+    case "stretch":
+    case "pour": {
+      const found = list.findIndex(
+        (x) => x.play === id && !cleared.includes(x.id),
+      );
+      return start(found < 0 ? list.findIndex((x) => x.play === id) : found);
+    }
+    case "home":
+    case "end":
+      return start(-1);
+    case "mute":
+      sound = !sound;
+      save();
+      b.setAttribute("aria-pressed", String(sound));
+      beep();
+      return;
+    case "read": {
+      const voice = window.speechSynthesis
+        ?.getVoices()
+        .find((v) => v.localService && v.lang.startsWith("ja"));
+      if (voice) {
+        const u = new SpeechSynthesisUtterance(
+          [
+            ...root.querySelectorAll(
+              "h1,h2,.legend,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
+            ),
+          ]
+            .map(
+              (el) =>
+                el.getAttribute("aria-label") ||
+                Object.values(copy).find(
+                  (c) =>
+                    c.display.replace(/\{(.+?)\|(.+?)\}/g, "$1") === plain(el),
+                )?.tts ||
+                el.textContent,
+            )
+            .join("。"),
+        );
+        u.voice = voice;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } else {
+        b.textContent = label("silent");
+        b.setAttribute("aria-label", word("silent").tts);
+      }
+      return;
+    }
+    case "ruby":
+      ruby = !ruby;
+      save();
+      break;
+    case "reset":
+      confirming = true;
+      break;
+    case "confirm":
+      if (!teacher) {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          failed = true;
+        }
+        cleared = [];
+        ruby = sound = true;
+        start(-1);
+      }
+      return;
+    case "plus":
+    case "minus":
+      return update(tick + (id === "plus" ? 1 : -1));
+    case "check":
+      return judge();
+    case "retry":
+      story = false;
+      state = "IDLE";
+      break;
+    case "next":
+      if (state === "PERFECT" && round < 2) {
+        round++;
+        resetRound();
+        break;
+      }
+      if (state === "REAL") {
+        state = "NEXT";
+        return start(i + 1 < list.length ? i + 1 : -1);
+      }
+      state = state === "PERFECT" ? "NAMING" : "REAL";
+      break;
+    default:
+      return;
+  }
+  render();
+};
+start(i);

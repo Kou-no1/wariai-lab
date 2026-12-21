@@ -1,0 +1,3046 @@
+[
+  {
+    "id": "1-1",
+    "kind": "stretch",
+    "title": {
+      "display": "2ばい",
+      "tts": "にばい"
+    },
+    "goal": "2",
+    "max": 12,
+    "base": 4,
+    "hint": "long",
+    "name": "twice",
+    "real": "pencil",
+    "tolerance": "0",
+    "stage": 1,
+    "play": "stretch",
+    "titleKey": "double",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "{上|うえ}の リボンの 2つぶんに のばそう",
+          "tts": "うえの りぼんの ふたつぶんに のばそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 4,
+          "tapeStart": 1
+        },
+        "target": {
+          "kind": "length",
+          "value": 8,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "{上|うえ}の リボンの 2つぶんに のばそう",
+          "tts": "うえの りぼんの ふたつぶんに のばそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 6,
+          "tapeStart": 1
+        },
+        "target": {
+          "kind": "length",
+          "value": 12,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "さっきと おなじ {長|なが}さ なのに…",
+            "tts": "さっきと おなじ ながさ なのに"
+          },
+          {
+            "display": "もとの リボンが かわった？",
+            "tts": "もとの りぼんが かわった？"
+          }
+        ],
+        "naiveAnswer": 8,
+        "bubbleOn": "naive"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "{上|うえ}の リボンの 2つぶんに のばそう",
+          "tts": "うえの りぼんの ふたつぶんに のばそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 5,
+          "tapeStart": 1
+        },
+        "target": {
+          "kind": "length",
+          "value": 10,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide0"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "もとの リボンを 2つ ならべて みよう",
+          "tts": "もとの りぼんを ふたつ ならべて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo0"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "もとの いくつぶんかを「〜ばい」と いうよ。もとが かわると 2ばいの {長|なが}さも かわる。",
+        "tts": "もとの いくつぶんかをなになにばいと いうよ。もとが かわると にばいの ながさも かわる。"
+      },
+      "picture": "figure0"
+    }
+  },
+  {
+    "id": "1-2",
+    "kind": "stretch",
+    "title": {
+      "display": "はんぶん",
+      "tts": "はんぶん"
+    },
+    "goal": "1/2",
+    "max": 12,
+    "base": 8,
+    "hint": "short",
+    "name": "halved",
+    "real": "paper",
+    "tolerance": "0",
+    "stage": 1,
+    "play": "stretch",
+    "titleKey": "half",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "リボンを ちょうど はんぶんに ちぢめよう",
+          "tts": "りぼんを ちょうど はんぶんに ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 8,
+          "tapeStart": 8
+        },
+        "target": {
+          "kind": "length",
+          "value": 4,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "リボンを ちょうど はんぶんに ちぢめよう",
+          "tts": "りぼんを ちょうど はんぶんに ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 8,
+          "tapeStart": 8,
+          "label": {
+            "display": "0.5ばい",
+            "tts": "れいてんごばい"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 4,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "0.5ばいなのに ちいさく なった？",
+            "tts": "れいてんごばいなのに ちいさく なった？"
+          }
+        ],
+        "naiveAnswer": 10,
+        "bubbleOn": "naive"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "リボンを ちょうど はんぶんに ちぢめよう",
+          "tts": "りぼんを ちょうど はんぶんに ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "baseTape": 10,
+          "tapeStart": 10
+        },
+        "target": {
+          "kind": "length",
+          "value": 5,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide1"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "まんなかの しるしまで ちぢめよう",
+          "tts": "まんなかの しるしまで ちぢめよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo1"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "はんぶんは 0.5ばい。1より {小|ちい}さい ばいは もとより みじかく なるよ。",
+        "tts": "はんぶんは れいてんごばい。いちより ちいさい ばいは もとより みじかく なるよ。"
+      },
+      "picture": "figure1"
+    }
+  },
+  {
+    "id": "1-3",
+    "kind": "pour",
+    "title": {
+      "display": "おなじ こさ",
+      "tts": "おなじこさ"
+    },
+    "goal": "1/2",
+    "max": 1000,
+    "base": 1000,
+    "hint": "taste",
+    "name": "density",
+    "real": "juice",
+    "tolerance": "0.03",
+    "stage": 1,
+    "play": "pour",
+    "titleKey": "same",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "{見本|みほん}の コップと おなじ こさに しよう",
+          "tts": "みほんの こっぷと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "sample",
+              "capacity": 100,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 200
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "{見本|みほん}の コップと おなじ こさに しよう",
+          "tts": "みほんの こっぷと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "sample",
+              "capacity": 100,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 200
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        },
+        "bubble": [
+          {
+            "display": "ジュースは おなじ だけ {入|い}れたのに…",
+            "tts": "じゅーすは おなじ だけ いれたのに"
+          },
+          {
+            "display": "なんで うすいの？",
+            "tts": "なんで うすいの？"
+          }
+        ],
+        "naiveAnswer": 0.25,
+        "bubbleOn": "naive"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "{見本|みほん}の コップと おなじ こさに しよう",
+          "tts": "みほんの こっぷと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "sample",
+              "capacity": 100,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 200
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide2"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "{見本|みほん}の コップ 2つぶん いれて みよう",
+          "tts": "みほんの こっぷ ふたつぶん いれて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo2"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "こさは、ぜんたいの うち ジュースが どれだけかで きまる。これを わりあい と いうよ。",
+        "tts": "こさは、ぜんたいの うち じゅーすが どれだけかで きまる。これを わりあい と いうよ。"
+      },
+      "picture": "figure2"
+    }
+  },
+  {
+    "id": "1-4",
+    "kind": "pour",
+    "title": {
+      "display": "わけても？",
+      "tts": "わけても？"
+    },
+    "goal": "1/2",
+    "max": 1000,
+    "base": 1000,
+    "hint": "split",
+    "name": "kept",
+    "real": "divide",
+    "tolerance": "0.03",
+    "predict": true,
+    "stage": 1,
+    "play": "pour",
+    "titleKey": "share",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "コップに わけたら こさは どうなる？",
+          "tts": "こっぷに わけたら こさは どうなる？"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "capacity": 300,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        },
+        "predict": {
+          "options": [
+            {
+              "display": "こい",
+              "tts": "こい"
+            },
+            {
+              "display": "おなじ",
+              "tts": "おなじ"
+            },
+            {
+              "display": "うすい",
+              "tts": "うすい"
+            }
+          ],
+          "correct": 1
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "コップに わけたら こさは どうなる？",
+          "tts": "こっぷに わけたら こさは どうなる？"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "capacity": 300,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        },
+        "bubble": [
+          {
+            "display": "すこしに なったのに…",
+            "tts": "すこしに なったのに"
+          },
+          {
+            "display": "こさは おなじ！",
+            "tts": "こさは おなじ！"
+          }
+        ],
+        "naiveAnswer": 0.25,
+        "bubbleOn": "perfect"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "コップに わけたら こさは どうなる？",
+          "tts": "こっぷに わけたら こさは どうなる？"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "capacity": 300,
+              "concentration": 0.5
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            },
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ]
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.5,
+          "tolerance": 0.03
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide3"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "1ぱい だけ のんで あじを くらべよう",
+          "tts": "いっぱい だけ のんで あじを くらべよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo3"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "いくつに わけても こさ（わりあい）は かわらない。{量|りょう}と わりあいは べつの もの。",
+        "tts": "いくつに わけても こさ、わりあいは かわらない。りょうと わりあいは べつの もの。"
+      },
+      "picture": "figure3"
+    }
+  },
+  {
+    "id": "2-1",
+    "kind": "stretch",
+    "title": {
+      "display": "1に そろえる",
+      "tts": "いちに そろえる"
+    },
+    "goal": "4",
+    "max": 40,
+    "base": 10,
+    "hint": "h2_1",
+    "name": "n2_1",
+    "real": "r2_1",
+    "tolerance": "0",
+    "stage": 2,
+    "play": "stretch",
+    "titleKey": "t2_1",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "もとの テープを 1の せんまで のばそう",
+          "tts": "もとの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 10,
+          "tapeStart": 10,
+          "compareTape": 6,
+          "label": {
+            "display": "Aチーム",
+            "tts": "えーちーむ"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "もとの テープを 1の せんまで のばそう",
+          "tts": "もとの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 8,
+          "tapeStart": 8,
+          "compareTape": 5,
+          "label": {
+            "display": "Bチーム",
+            "tts": "びーちーむ"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "{入|はい}った {数|かず}は Aが {多|おお}いのに…",
+            "tts": "はいった かずは えーが おおいのに"
+          },
+          {
+            "display": "Bの ほうが {上|うえ}だ！",
+            "tts": "びーの ほうが うえだ"
+          }
+        ],
+        "bubbleOn": "perfect"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "もとの テープを 1の せんまで のばそう",
+          "tts": "もとの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 5,
+          "tapeStart": 5,
+          "compareTape": 4,
+          "label": {
+            "display": "Cチーム",
+            "tts": "しーちーむ"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide4"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "テープの はしを 1の せんに あわせよう",
+          "tts": "てーぷの はしを いちの せんに あわせよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo4"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "もとにする{量|りょう}を 1と みたとき、くらべる{量|りょう}が どれだけか。それが わりあい。",
+        "tts": "もとにする りょうを いちと みたとき、くらべる りょうが どれだけか。それが わりあい。"
+      },
+      "picture": "figure4"
+    },
+    "adult": {
+      "aim": "基準量を1とみて、くらべる量の大きさを割合で比べる",
+      "grade": "小5",
+      "courseRef": "小5 C(3) ア(ア)",
+      "courseRefStatus": "confirmed",
+      "misconception": "入った数（6と5）をそのまま比べて、もとにする量が違うことを見落とす"
+    }
+  },
+  {
+    "id": "2-2",
+    "kind": "pour",
+    "title": {
+      "display": "ふたつの ものさし",
+      "tts": "ふたつの ものさし"
+    },
+    "goal": "3/10",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h2_2",
+    "name": "n2_2",
+    "real": "r2_2",
+    "tolerance": "0.03",
+    "stage": 2,
+    "play": "pour",
+    "titleKey": "t2_2",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "ふだの かずまで ジュースを そそごう",
+          "tts": "ふだの かずまで じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne",
+            "zeroHundred"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "0.3",
+            "tts": "れいてんさん"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.3,
+          "tolerance": 0.03
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "ふだの かずまで ジュースを そそごう",
+          "tts": "ふだの かずまで じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne",
+            "zeroHundred"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "45",
+            "tts": "よんじゅうご"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.45,
+          "tolerance": 0.03
+        },
+        "bubble": [
+          {
+            "display": "45は いっぱい じゃ ないよ",
+            "tts": "よんじゅうごは いっぱい じゃ ないよ"
+          },
+          {
+            "display": "{右|みぎ}の ものさしを {見|み}て！",
+            "tts": "みぎの ものさしを みて"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 1
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "ふだの かずまで ジュースを そそごう",
+          "tts": "ふだの かずまで じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne",
+            "zeroHundred"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "60",
+            "tts": "ろくじゅう"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.6,
+          "tolerance": 0.03
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide5"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "{左|ひだり}の ものさしの 0.3を {見|み}ながら いれよう",
+          "tts": "ひだりの ものさしの れいてんさんを みながら いれよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo5"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "もとを 100と みた わりあいを {百分率|ひゃくぶんりつ}（％）と いう。0.3は 30％。",
+        "tts": "もとを ひゃくと みた わりあいを ひゃくぶんりつ ぱーせんと と いう。れいてんさんは さんじゅっぱーせんと。"
+      },
+      "picture": "figure5"
+    },
+    "adult": {
+      "aim": "基準量を100とみた割合＝百分率。0.3と30％が同じ高さであることを2つのものさしで見る",
+      "grade": "小5",
+      "courseRef": "小5 C(3) ア(イ)",
+      "courseRefStatus": "confirmed",
+      "misconception": "「30」を左のものさし（0〜1）で探して、いっぱいまで入れてしまう"
+    }
+  },
+  {
+    "id": "2-3",
+    "kind": "pour",
+    "title": {
+      "display": "3わり",
+      "tts": "さんわり"
+    },
+    "goal": "3/10",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h2_3",
+    "name": "n2_3",
+    "real": "r2_3",
+    "tolerance": "0.03",
+    "stage": 2,
+    "play": "pour",
+    "titleKey": "t2_3",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "ふだの とおりに ジュースを そそごう",
+          "tts": "ふだの とおりに じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "3わり",
+            "tts": "さんわり"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.3,
+          "tolerance": 0.03
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "ふだの とおりに ジュースを そそごう",
+          "tts": "ふだの とおりに じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "30％",
+            "tts": "さんじゅっぱーせんと"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.3,
+          "tolerance": 0.03
+        },
+        "bubble": [
+          {
+            "display": "3わりと 30％が",
+            "tts": "さんわりと さんじゅっぱーせんとが"
+          },
+          {
+            "display": "おなじ ところ！",
+            "tts": "おなじ ところ！"
+          }
+        ],
+        "bubbleOn": "perfect"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "ふだの とおりに ジュースを そそごう",
+          "tts": "ふだの とおりに じゅーすを そそごう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "mine",
+              "capacity": 100
+            }
+          ],
+          "label": {
+            "display": "7わり",
+            "tts": "ななわり"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.7,
+          "tolerance": 0.03
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide6"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "10こに わけた めもりの 3つめまで いれよう",
+          "tts": "じゅっこに わけた めもりの みっつめまで いれよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo6"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "0.1を 1わりと いう。3わりは 0.3、30％と おなじ だよ。",
+        "tts": "れいてんいちを いちわりと いう。さんわりは れいてんさん、さんじゅっぱーせんとと おなじ だよ。"
+      },
+      "picture": "figure6"
+    },
+    "adult": {
+      "aim": "歩合（割）・小数・百分率の対応。1わり＝0.1＝10％",
+      "grade": "小5",
+      "courseRef": "小5 C(3) ア(イ)",
+      "courseRefStatus": "confirmed",
+      "misconception": "「3わり」を3％や0.03と読む／3割と30％を別の量だと思う"
+    }
+  },
+  {
+    "id": "2-4",
+    "kind": "stretch",
+    "title": {
+      "display": "1より ながい",
+      "tts": "いちより ながい"
+    },
+    "goal": "5",
+    "max": 60,
+    "base": 8,
+    "hint": "h2_4",
+    "name": "n2_4",
+    "real": "r2_4",
+    "tolerance": "0",
+    "stage": 2,
+    "play": "stretch",
+    "titleKey": "t2_4",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "きょねんの テープを 1の せんまで のばそう",
+          "tts": "きょねんの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 8,
+          "tapeStart": 8,
+          "compareTape": 6,
+          "label": {
+            "display": "きょねん 8、ことし 6",
+            "tts": "きょねん はち、ことし ろく"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "きょねんの テープを 1の せんまで のばそう",
+          "tts": "きょねんの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 8,
+          "tapeStart": 8,
+          "compareTape": 10,
+          "label": {
+            "display": "きょねん 8、ことし 10",
+            "tts": "きょねん はち、ことし じゅう"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "1より ながく なった！",
+            "tts": "いちより ながく なった"
+          },
+          {
+            "display": "はみだして いいの？",
+            "tts": "はみだして いいの？"
+          }
+        ],
+        "bubbleOn": "perfect"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "きょねんの テープを 1の せんまで のばそう",
+          "tts": "きょねんの てーぷを いちの せんまで のばそう"
+        },
+        "setup": {
+          "scales": [
+            "zeroOne"
+          ],
+          "baseTape": 5,
+          "tapeStart": 5,
+          "compareTape": 6,
+          "label": {
+            "display": "きょねん 5、ことし 6",
+            "tts": "きょねん ご、ことし ろく"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide7"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "きょねんの はしを 1に あわせて みよう",
+          "tts": "きょねんの はしを いちに あわせて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo7"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "わりあいは 1を こえても いい。1.25は 125％。もとより ふえた しるし。",
+        "tts": "わりあいは いちを こえても いい。いちてんにごは ひゃくにじゅうごぱーせんと。もとより ふえた しるし。"
+      },
+      "picture": "figure7"
+    },
+    "adult": {
+      "aim": "割合は1（100％）をこえることがある。1.25＝125％",
+      "grade": "小5",
+      "courseRef": "小5 C(3) ア(ア)(イ)",
+      "courseRefStatus": "confirmed",
+      "misconception": "「割合は1までしかない」と思い、はみ出したテープを縮めてしまう"
+    }
+  },
+  {
+    "id": "3-1",
+    "kind": "stretch",
+    "title": {
+      "display": "20％ ふえた",
+      "tts": "にじゅっぱーせんと ふえた"
+    },
+    "goal": "6/5",
+    "max": 24,
+    "base": 10,
+    "hint": "h3_1",
+    "name": "n3_1",
+    "real": "r3_1",
+    "tolerance": "0",
+    "stage": 3,
+    "play": "stretch",
+    "titleKey": "t3_1",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "おかしの テープを 20％ ふやそう",
+          "tts": "おかしの てーぷを にじゅっぱーせんと ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "gram"
+          ],
+          "tickValue": 10,
+          "baseTape": 10,
+          "tapeStart": 10,
+          "label": {
+            "display": "20％ ふえた",
+            "tts": "にじゅっぱーせんと ふえた"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 12,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "おかしの テープを 20％ ふやそう",
+          "tts": "おかしの てーぷを にじゅっぱーせんと ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "gram"
+          ],
+          "tickValue": 10,
+          "baseTape": 5,
+          "tapeStart": 5,
+          "label": {
+            "display": "20％ ふえた",
+            "tts": "にじゅっぱーせんと ふえた"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 6,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "20 たしたのに…",
+            "tts": "にじゅう たしたのに"
+          },
+          {
+            "display": "ながすぎる？",
+            "tts": "ながすぎる？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 7
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "おかしの テープを 20％ ふやそう",
+          "tts": "おかしの てーぷを にじゅっぱーせんと ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "gram"
+          ],
+          "tickValue": 10,
+          "baseTape": 15,
+          "tapeStart": 15,
+          "label": {
+            "display": "20％ ふえた",
+            "tts": "にじゅっぱーせんと ふえた"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 18,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide8"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "もとを 10こに わけて 2こぶん たそう",
+          "tts": "もとを じゅっこに わけて にこぶん たそう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo8"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "20％ましは もとの 1.2ばい。もとの 1に 0.2ぶんを たすよ。",
+        "tts": "にじゅっぱーせんとましは もとの いちてんにばい。もとの いちに れいてんにぶんを たすよ。"
+      },
+      "picture": "figure8"
+    },
+    "adult": {
+      "aim": "％増しを「1＋割合」の倍でとらえる（もとの1に0.2を足す）",
+      "grade": "小5",
+      "courseRef": "小5 C(3) イ",
+      "courseRefStatus": "confirmed",
+      "misconception": "もとが50gでも「20g足す」と考える（20％は増える量でなく、もとに対する割合）"
+    }
+  },
+  {
+    "id": "3-2",
+    "kind": "stretch",
+    "title": {
+      "display": "3わりびき",
+      "tts": "さんわりびき"
+    },
+    "goal": "7/10",
+    "max": 20,
+    "base": 10,
+    "hint": "h3_2",
+    "name": "n3_2",
+    "real": "r3_2",
+    "tolerance": "0",
+    "stage": 3,
+    "play": "stretch",
+    "titleKey": "t3_2",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "ふだの とおりに ねふだを ちぢめよう",
+          "tts": "ふだの とおりに ねふだを ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 100,
+          "baseTape": 10,
+          "tapeStart": 10,
+          "label": {
+            "display": "3わりびき",
+            "tts": "さんわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 7,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "ふだの とおりに ねふだを ちぢめよう",
+          "tts": "ふだの とおりに ねふだを ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 100,
+          "baseTape": 20,
+          "tapeStart": 20,
+          "label": {
+            "display": "3わりびき",
+            "tts": "さんわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 14,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "3わりに したのに…",
+            "tts": "さんわりに したのに"
+          },
+          {
+            "display": "やすすぎる？",
+            "tts": "やすすぎる？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 6
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "ふだの とおりに ねふだを ちぢめよう",
+          "tts": "ふだの とおりに ねふだを ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 100,
+          "baseTape": 15,
+          "tapeStart": 15,
+          "label": {
+            "display": "2わりびき",
+            "tts": "にわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 12,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide9"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "10こに わけて 3こぶん けして みよう",
+          "tts": "じゅっこに わけて さんこぶん けして みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo9"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "3わりびきは 0.7ばいの ねだん。ひいたあと のこる わりあいを {見|み}よう。",
+        "tts": "さんわりびきは れいてんななばいの ねだん。ひいたあと のこる わりあいを みよう。"
+      },
+      "picture": "figure9"
+    },
+    "adult": {
+      "aim": "割引を「残る割合」（1−0.3＝0.7）でとらえる",
+      "grade": "小5",
+      "courseRef": "小5 C(3) イ",
+      "courseRefStatus": "confirmed",
+      "misconception": "3わりびき＝0.3ばいの長さ（300円）にしてしまう"
+    }
+  },
+  {
+    "id": "3-3",
+    "kind": "stretch",
+    "title": {
+      "display": "もとは いくつ？",
+      "tts": "もとは いくつ？"
+    },
+    "goal": "2",
+    "max": 60,
+    "base": 20,
+    "hint": "h3_3",
+    "name": "n3_3",
+    "real": "r3_3",
+    "tolerance": "0",
+    "stage": 3,
+    "play": "stretch",
+    "titleKey": "t3_3",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "？の テープの めもりを ぼうに かさねよう",
+          "tts": "はてなの てーぷの めもりを ぼうに かさねよう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "unknownBase": true,
+          "baseTape": 20,
+          "tapeStart": 20,
+          "label": {
+            "display": "0.5の めもり",
+            "tts": "れいてんごの めもり"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 40,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "？の テープの めもりを ぼうに かさねよう",
+          "tts": "はてなの てーぷの めもりを ぼうに かさねよう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "unknownBase": true,
+          "baseTape": 40,
+          "tapeStart": 40,
+          "label": {
+            "display": "0.8の めもり",
+            "tts": "れいてんはちの めもり"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 50,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "みじかく したのに…",
+            "tts": "みじかく したのに"
+          },
+          {
+            "display": "かさならない？",
+            "tts": "かさならない？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 32
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "？の テープの めもりを ぼうに かさねよう",
+          "tts": "はてなの てーぷの めもりを ぼうに かさねよう"
+        },
+        "setup": {
+          "scales": [
+            "tenths"
+          ],
+          "unknownBase": true,
+          "baseTape": 30,
+          "tapeStart": 30,
+          "label": {
+            "display": "0.6の めもり",
+            "tts": "れいてんろくの めもり"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 50,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide10"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "1の せんが どこに くるか {見|み}て みよう",
+          "tts": "いちの せんが どこに くるか みて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo10"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "くらべる{量|りょう}と わりあいが わかれば、もとにする{量|りょう}に もどせる。もとは 1の ところ。",
+        "tts": "くらべる りょうと わりあいが わかれば、もとにする りょうに もどせる。もとは いちの ところ。"
+      },
+      "picture": "figure10"
+    },
+    "adult": {
+      "aim": "比較量と割合から基準量を求める（逆の考え）。基準量は「1の位置」",
+      "grade": "小5",
+      "courseRef": "小5 C(3) イ",
+      "courseRefStatus": "confirmed",
+      "misconception": "比較量40に0.8をかけて32とし、もとを小さくしてしまう"
+    }
+  },
+  {
+    "id": "3-4",
+    "kind": "stretch",
+    "title": {
+      "display": "2かい わりびき",
+      "tts": "にかい わりびき"
+    },
+    "goal": "18/25",
+    "max": 100,
+    "base": 100,
+    "hint": "h3_4",
+    "name": "n3_4",
+    "real": "r3_4",
+    "tolerance": "0",
+    "stage": 3,
+    "play": "stretch",
+    "titleKey": "t3_4",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "2わり、さらに 1わりびき。3わりと くらべると？",
+          "tts": "にわり、さらに いちわりびき。さんわりと くらべると？"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "baseTape": 100,
+          "tapeStart": 100,
+          "label": {
+            "display": "2わり→1わりびき",
+            "tts": "にわり いちわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": [
+            80,
+            72
+          ],
+          "tolerance": 0
+        },
+        "predict": {
+          "options": [
+            {
+              "display": "やすい",
+              "tts": "やすい"
+            },
+            {
+              "display": "おなじ",
+              "tts": "おなじ"
+            },
+            {
+              "display": "たかい",
+              "tts": "たかい"
+            }
+          ],
+          "correct": 2
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "ふだの じゅんに ねだんを ちぢめよう",
+          "tts": "ふだの じゅんに ねだんを ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "baseTape": 50,
+          "tapeStart": 50,
+          "label": {
+            "display": "2わり→1わりびき",
+            "tts": "にわり いちわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": [
+            40,
+            36
+          ],
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "3わりびきと おなじ…",
+            "tts": "さんわりびきと おなじ"
+          },
+          {
+            "display": "じゃ ない！",
+            "tts": "じゃ ない"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 35
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "ふだの じゅんに ねだんを ちぢめよう",
+          "tts": "ふだの じゅんに ねだんを ちぢめよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "baseTape": 100,
+          "tapeStart": 100,
+          "label": {
+            "display": "3わり→2わりびき",
+            "tts": "さんわり にわりびき"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": [
+            70,
+            56
+          ],
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide11"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "1かいめの あとの ねだんを もとに しよう",
+          "tts": "いっかいめの あとの ねだんを もとに しよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo11"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "2かいめの わりびきは、ひいた あとの ねだんが もと。もとが かわると ひく ねだんも かわる。",
+        "tts": "にかいめの わりびきは、ひいた あとの ねだんが もと。もとが かわると ひく ねだんも かわる。"
+      },
+      "picture": "figure11"
+    },
+    "adult": {
+      "aim": "2回の割引では、2回目の基準量が1回目の後の値段に変わる（0.8×0.9＝0.72）",
+      "grade": "小5",
+      "courseRef": "小5 C(3) イ",
+      "courseRefStatus": "confirmed",
+      "misconception": "2わり＋1わり＝3わりびき（700円）と考える"
+    },
+    "predict": true
+  },
+  {
+    "id": "4-1",
+    "kind": "pour",
+    "title": {
+      "display": "くみあわせ",
+      "tts": "くみあわせ"
+    },
+    "goal": "2/5",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h4_1",
+    "name": "n4_1",
+    "real": "r4_1",
+    "tolerance": "0.03",
+    "stage": 4,
+    "play": "pour",
+    "titleKey": "t4_1",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "カードの とおりに ジュースと {水|みず}を いれよう",
+          "tts": "かーどの とおりに じゅーすと みずを いれよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "mine",
+              "capacity": 12
+            }
+          ]
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            2,
+            3
+          ],
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "おなじ こさの まま もっと つくろう",
+          "tts": "おなじ こさの まま もっと つくろう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "mine",
+              "capacity": 12,
+              "juice": 2,
+              "water": 3
+            }
+          ]
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            4,
+            6
+          ],
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "おなじ だけ たしたのに…",
+            "tts": "おなじ だけ たしたのに"
+          },
+          {
+            "display": "こさが かわった！",
+            "tts": "こさが かわった"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": [
+          3,
+          4
+        ]
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "おなじ こさの まま もっと つくろう",
+          "tts": "おなじ こさの まま もっと つくろう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 1,
+              "water": 2
+            },
+            {
+              "role": "mine",
+              "capacity": 12,
+              "juice": 1,
+              "water": 2
+            }
+          ]
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            2,
+            4
+          ],
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide12"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "ジュースを 2カップ、{水|みず}を 3カップ いれよう",
+          "tts": "じゅーすを にかっぷ、みずを さんかっぷ いれよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo12"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "ジュース2と {水|みず}3の くみあわせを 2:3と かき、{比|ひ}と いうよ。",
+        "tts": "じゅーすにと みずさんの くみあわせを にたいさんと かき、ひと いうよ。"
+      },
+      "picture": "figure12"
+    },
+    "adult": {
+      "aim": "2つの量の組み合わせを a:b と表す（比の意味・表し方）",
+      "grade": "小6",
+      "courseRef": "小6 C(2)",
+      "courseRefStatus": "confirmed",
+      "misconception": "両方に同じ数を足せば同じ味のままだと思う（2:3→3:4）"
+    }
+  },
+  {
+    "id": "4-2",
+    "kind": "pour",
+    "title": {
+      "display": "くりかえし",
+      "tts": "くりかえし"
+    },
+    "goal": "1/3",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h4_2",
+    "name": "n4_2",
+    "real": "r4_2",
+    "tolerance": "0.03",
+    "stage": 4,
+    "play": "pour",
+    "titleKey": "t4_2",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "{見本|みほん}と おなじ こさで セットを ふやそう",
+          "tts": "みほんと おなじ こさで せっとを ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 1,
+              "water": 2
+            },
+            {
+              "role": "mine",
+              "capacity": 18
+            }
+          ],
+          "label": {
+            "display": "3セット",
+            "tts": "さんせっと"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            3,
+            6
+          ],
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "{見本|みほん}と おなじ こさで セットを ふやそう",
+          "tts": "みほんと おなじ こさで せっとを ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "mine",
+              "capacity": 18
+            }
+          ],
+          "label": {
+            "display": "3セット",
+            "tts": "さんせっと"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            6,
+            9
+          ],
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "3カップずつ たしたのに",
+            "tts": "さんかっぷずつ たしたのに"
+          },
+          {
+            "display": "こさが ちがう？",
+            "tts": "こさが ちがう？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": [
+          5,
+          6
+        ]
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "{見本|みほん}と おなじ こさで セットを ふやそう",
+          "tts": "みほんと おなじ こさで せっとを ふやそう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 3,
+              "water": 2
+            },
+            {
+              "role": "mine",
+              "capacity": 18
+            }
+          ],
+          "label": {
+            "display": "2セット",
+            "tts": "にせっと"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            6,
+            4
+          ],
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide13"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "{見本|みほん}の セットを くりかえし いれよう",
+          "tts": "みほんの せっとを くりかえし いれよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo13"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "りょうほうに おなじ {数|かず}を かけると こさは おなじ。2:3と 6:9は {等|ひと}しい{比|ひ}。",
+        "tts": "りょうほうに おなじ かずを かけると こさは おなじ。にたいさんと ろくたいきゅうは ひとしい ひ。"
+      },
+      "picture": "figure13"
+    },
+    "adult": {
+      "aim": "等しい比：両方に同じ数をかけても割合は変わらない（足しても変わらないのではない）",
+      "grade": "小6",
+      "courseRef": "小6 C(2)",
+      "courseRefStatus": "confirmed",
+      "misconception": "両方に3を足して5:6にする（足し算でそろえる）"
+    }
+  },
+  {
+    "id": "4-3",
+    "kind": "stretch",
+    "title": {
+      "display": "2:3に きる",
+      "tts": "にたいさんに きる"
+    },
+    "goal": "1/4",
+    "max": 50,
+    "base": 20,
+    "hint": "h4_3",
+    "name": "n4_3",
+    "real": "r4_3",
+    "tolerance": "0",
+    "stage": 4,
+    "play": "stretch",
+    "titleKey": "t4_3",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "はさみを うごかして カードの {比|ひ}に わけよう",
+          "tts": "はさみを うごかして かーどの ひに わけよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "mode": "cut",
+          "baseTape": 20,
+          "tapeStart": 10,
+          "label": {
+            "display": "1:3",
+            "tts": "いちたいさん"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 5,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "はさみを うごかして カードの {比|ひ}に わけよう",
+          "tts": "はさみを うごかして かーどの ひに わけよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "mode": "cut",
+          "baseTape": 50,
+          "tapeStart": 25,
+          "label": {
+            "display": "2:3",
+            "tts": "にたいさん"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 20,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "2の ところで きったのに…",
+            "tts": "にの ところで きったのに"
+          },
+          {
+            "display": "3に ならない？",
+            "tts": "さんに ならない？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 2
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "はさみを うごかして カードの {比|ひ}に わけよう",
+          "tts": "はさみを うごかして かーどの ひに わけよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "mode": "cut",
+          "baseTape": 40,
+          "tapeStart": 20,
+          "label": {
+            "display": "3:5",
+            "tts": "さんたいご"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 15,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide14"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "ぜんたいを いくつぶんか かぞえて みよう",
+          "tts": "ぜんたいを いくつぶんか かぞえて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo14"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "2:3に わけるときは、ぜんたいを 2＋3＝5つぶんと みる。",
+        "tts": "にたいさんに わけるときは、ぜんたいを に たす さん は ご つぶんと みる。"
+      },
+      "picture": "figure14"
+    },
+    "adult": {
+      "aim": "比の配分：全体を（和）で割って1つぶんを出す（2:3なら5つぶん）",
+      "grade": "小6",
+      "courseRef": "小6 C(2)",
+      "courseRefStatus": "confirmed",
+      "misconception": "比の数（2）の位置で切る／2cmと3cmで切ろうとする"
+    }
+  },
+  {
+    "id": "4-4",
+    "kind": "pour",
+    "title": {
+      "display": "どっちが こい？",
+      "tts": "どっちが こい？"
+    },
+    "goal": "2/5",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h4_4",
+    "name": "n4_4",
+    "real": "r4_4",
+    "tolerance": "0.03",
+    "stage": 4,
+    "play": "pour",
+    "titleKey": "t4_4",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "ふたつの レシピを どちらも つくろう",
+          "tts": "ふたつの れしぴを どちらも つくろう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "tag": "あ",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "sample",
+              "tag": "い",
+              "juice": 3,
+              "water": 5
+            },
+            {
+              "role": "mine",
+              "tag": "あ",
+              "capacity": 12
+            },
+            {
+              "role": "mine",
+              "tag": "い",
+              "capacity": 12
+            }
+          ]
+        },
+        "target": {
+          "kind": "split",
+          "value": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          "tolerance": 0
+        },
+        "predict": {
+          "options": [
+            {
+              "display": "あが こい",
+              "tts": "あが こい"
+            },
+            {
+              "display": "おなじ",
+              "tts": "おなじ"
+            },
+            {
+              "display": "いが こい",
+              "tts": "いが こい"
+            }
+          ],
+          "correct": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "ふたつの レシピを どちらも つくろう",
+          "tts": "ふたつの れしぴを どちらも つくろう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "tag": "あ",
+              "juice": 3,
+              "water": 4
+            },
+            {
+              "role": "sample",
+              "tag": "い",
+              "juice": 5,
+              "water": 7
+            },
+            {
+              "role": "mine",
+              "tag": "あ",
+              "capacity": 12
+            },
+            {
+              "role": "mine",
+              "tag": "い",
+              "capacity": 12
+            }
+          ]
+        },
+        "target": {
+          "kind": "split",
+          "value": [
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "ジュースは いが {多|おお}いのに…",
+            "tts": "じゅーすは いが おおいのに"
+          },
+          {
+            "display": "うすい！",
+            "tts": "うすい"
+          }
+        ],
+        "bubbleOn": "perfect"
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "ふたつの レシピを どちらも つくろう",
+          "tts": "ふたつの れしぴを どちらも つくろう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "tag": "あ",
+              "juice": 1,
+              "water": 2
+            },
+            {
+              "role": "sample",
+              "tag": "い",
+              "juice": 2,
+              "water": 5
+            },
+            {
+              "role": "mine",
+              "tag": "あ",
+              "capacity": 12
+            },
+            {
+              "role": "mine",
+              "tag": "い",
+              "capacity": 12
+            }
+          ]
+        },
+        "target": {
+          "kind": "split",
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide15"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "ぜんたいの うち ジュースが どれだけか {見|み}よう",
+          "tts": "ぜんたいの うち じゅーすが どれだけか みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo15"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "a:bの a÷bを {比|ひ}の{値|あたい}と いう。{比|ひ}の{値|あたい}が {大|おお}きい ほど ジュースが こい。",
+        "tts": "えーたいびーの えーわるびーを ひの あたいと いう。ひの あたいが おおきい ほど じゅーすが こい。"
+      },
+      "picture": "figure15"
+    },
+    "adult": {
+      "aim": "比の値（a÷b）で2つの比を比べる。ジュースの割合（ジュース÷全体）とは別の数であることはここで説明する",
+      "grade": "小6",
+      "courseRef": "小6 C(2)",
+      "courseRefStatus": "confirmed",
+      "misconception": "ジュースの入れた量が多いほうが濃いと思う（3:5のほうが薄い）"
+    },
+    "predict": true
+  },
+  {
+    "id": "5-1",
+    "kind": "stretch",
+    "title": {
+      "display": "もとの ねだんは？",
+      "tts": "もとの ねだんは？"
+    },
+    "goal": "5/4",
+    "max": 100,
+    "base": 40,
+    "hint": "h5_1",
+    "name": "n5_1",
+    "real": "r5_1",
+    "tolerance": "0",
+    "stage": 5,
+    "play": "stretch",
+    "titleKey": "t5_1",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "もとの ねだんを さがして ？を のばそう",
+          "tts": "もとの ねだんを さがして はてなを のばそう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "unknownBase": true,
+          "baseTape": 40,
+          "tapeStart": 40,
+          "label": {
+            "display": "2わりびきで 400円",
+            "tts": "にわりびきで よんひゃくえん"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 50,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "もとの ねだんを さがして ？を のばそう",
+          "tts": "もとの ねだんを さがして はてなを のばそう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "unknownBase": true,
+          "baseTape": 60,
+          "tapeStart": 60,
+          "label": {
+            "display": "2わりびきで 600円",
+            "tts": "にわりびきで ろっぴゃくえん"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 75,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "2わり たしたのに…",
+            "tts": "にわり たしたのに"
+          },
+          {
+            "display": "もとに もどらない！",
+            "tts": "もとに もどらない"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 72
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "もとの ねだんを さがして ？を のばそう",
+          "tts": "もとの ねだんを さがして はてなを のばそう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "tickValue": 10,
+          "unknownBase": true,
+          "baseTape": 64,
+          "tapeStart": 64,
+          "label": {
+            "display": "2わりびきで 640円",
+            "tts": "にわりびきで ろっぴゃくよんじゅうえん"
+          }
+        },
+        "target": {
+          "kind": "length",
+          "value": 80,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide16"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "？の テープの 1の ところを さがそう",
+          "tts": "はてなの てーぷの いちの ところを さがそう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo16"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "わからない {定価|ていか}を xと おくと 0.8x＝640。xを つかうと {逆算|ぎゃくさん}が {式|しき}で できる。",
+        "tts": "わからない ていかを えっくすと おくと れいてんはち えっくす いこーる ろっぴゃくよんじゅう。えっくすを つかうと ぎゃくさんが しきで できる。"
+      },
+      "picture": "figure16"
+    },
+    "adult": {
+      "aim": "割引の逆算（0.8x＝640）を一元一次方程式で表す",
+      "grade": "中1",
+      "courseRef": "中1 A(3) ア(ア)(イ)・イ(イ)",
+      "courseRefStatus": "confirmed",
+      "misconception": "640に2割を足して768とする（もとは640の1.25倍＝800）"
+    }
+  },
+  {
+    "id": "5-2",
+    "kind": "pour",
+    "title": {
+      "display": "{水|みず}に あわせる",
+      "tts": "みずに あわせる"
+    },
+    "goal": "2/5",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h5_2",
+    "name": "n5_2",
+    "real": "r5_2",
+    "tolerance": "0.03",
+    "stage": 5,
+    "play": "pour",
+    "titleKey": "t5_2",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "{水|みず}に あわせて {見本|みほん}と おなじ こさに しよう",
+          "tts": "みずに あわせて みほんと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "mine",
+              "capacity": 24,
+              "water": 6
+            }
+          ],
+          "label": {
+            "display": "みず 6カップ",
+            "tts": "みず ろくかっぷ"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            4,
+            6
+          ],
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "{水|みず}に あわせて {見本|みほん}と おなじ こさに しよう",
+          "tts": "みずに あわせて みほんと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 2,
+              "water": 3
+            },
+            {
+              "role": "mine",
+              "capacity": 24,
+              "water": 12
+            }
+          ],
+          "label": {
+            "display": "みず 12カップ",
+            "tts": "みず じゅうにかっぷ"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            8,
+            12
+          ],
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "9カップ ふやしたのに…",
+            "tts": "きゅうかっぷ ふやしたのに"
+          },
+          {
+            "display": "こすぎる？",
+            "tts": "こすぎる？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": [
+          11,
+          12
+        ]
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "{水|みず}に あわせて {見本|みほん}と おなじ こさに しよう",
+          "tts": "みずに あわせて みほんと おなじ こさに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "cup",
+          "cups": [
+            {
+              "role": "sample",
+              "juice": 3,
+              "water": 4
+            },
+            {
+              "role": "mine",
+              "capacity": 24,
+              "water": 12
+            }
+          ],
+          "label": {
+            "display": "みず 12カップ",
+            "tts": "みず じゅうにかっぷ"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": [
+            9,
+            12
+          ],
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide17"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "{水|みず}が {見本|みほん}の {何|なん}ばいか {見|み}て みよう",
+          "tts": "みずが みほんの なんばいか みて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo17"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "2:3＝x:12 のような {式|しき}を {比例式|ひれいしき}と いう。{外|そと}がわの {積|せき}と {内|うち}がわの {積|せき}は {等|ひと}しい。",
+        "tts": "にたいさん いこーる えっくす たい じゅうに のような しきを ひれいしきと いう。そとがわの せきと うちがわの せきは ひとしい。"
+      },
+      "picture": "figure17"
+    },
+    "adult": {
+      "aim": "比例式（2:3＝x:12）を、等しい比の考えから一元一次方程式として解く",
+      "grade": "中1",
+      "courseRef": "中1 A(3) ア(イ)・イ(イ)＋3内容の取扱い(4)「簡単な比例式」",
+      "courseRefStatus": "confirmed",
+      "misconception": "差で考える（3→12で9ふえたから、ジュースも2+9＝11）"
+    }
+  },
+  {
+    "id": "5-3",
+    "kind": "pour",
+    "title": {
+      "display": "まぜた こさ",
+      "tts": "まぜた こさ"
+    },
+    "goal": "1/5",
+    "max": 1000,
+    "base": 1000,
+    "hint": "h5_3",
+    "name": "n5_3",
+    "real": "r5_3",
+    "tolerance": "0.03",
+    "stage": 5,
+    "play": "pour",
+    "titleKey": "t5_3",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "10％と 30％を おなじ だけ まぜよう",
+          "tts": "じゅっぱーせんとと さんじゅっぱーせんとを おなじ だけ まぜよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "concentration": 0.1
+            },
+            {
+              "role": "source",
+              "concentration": 0.3
+            },
+            {
+              "role": "mine",
+              "capacity": 300
+            }
+          ],
+          "label": {
+            "display": "300mL",
+            "tts": "さんびゃくみりりっとる"
+          }
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.2,
+          "tolerance": 0.01
+        },
+        "predict": {
+          "options": [
+            {
+              "display": "40％",
+              "tts": "よんじゅっぱーせんと"
+            },
+            {
+              "display": "20％",
+              "tts": "にじゅっぱーせんと"
+            },
+            {
+              "display": "10％",
+              "tts": "じゅっぱーせんと"
+            }
+          ],
+          "correct": 1
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "10％と 30％を まぜて 25％に しよう",
+          "tts": "じゅっぱーせんとと さんじゅっぱーせんとを まぜて にじゅうごぱーせんとに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "concentration": 0.1
+            },
+            {
+              "role": "source",
+              "concentration": 0.3
+            },
+            {
+              "role": "mine",
+              "capacity": 300
+            }
+          ],
+          "label": {
+            "display": "300mL",
+            "tts": "さんびゃくみりりっとる"
+          }
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.25,
+          "tolerance": 0.01
+        },
+        "bubble": [
+          {
+            "display": "はんぶんずつ だと 20％…",
+            "tts": "はんぶんずつ だと にじゅっぱーせんと"
+          },
+          {
+            "display": "25％は どうする？",
+            "tts": "にじゅうごぱーせんとは どうする"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 0.2
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "10％と 30％を まぜて 15％に しよう",
+          "tts": "じゅっぱーせんとと さんじゅっぱーせんとを まぜて じゅうごぱーせんとに しよう"
+        },
+        "setup": {
+          "scales": [
+            "ticks"
+          ],
+          "pourUnit": "continuous",
+          "cups": [
+            {
+              "role": "source",
+              "concentration": 0.1
+            },
+            {
+              "role": "source",
+              "concentration": 0.3
+            },
+            {
+              "role": "mine",
+              "capacity": 300
+            }
+          ],
+          "label": {
+            "display": "300mL",
+            "tts": "さんびゃくみりりっとる"
+          }
+        },
+        "target": {
+          "kind": "concentration",
+          "value": 0.15,
+          "tolerance": 0.01
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide18"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "とけている ジュースの {量|りょう}を {見|み}て みよう",
+          "tts": "とけている じゅーすの りょうを みて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo18"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "まぜる{前|まえ}と あとで、とけている ジュースの {量|りょう}は かわらない。そこから {式|しき}を つくる。",
+        "tts": "まぜる まえと あとで、とけている じゅーすの りょうは かわらない。そこから しきを つくる。"
+      },
+      "picture": "figure18"
+    },
+    "adult": {
+      "aim": "濃度の違う液の混合。「溶けている量は混ぜる前後で変わらない」から式をつくる",
+      "grade": "中1〜中2",
+      "courseRef": "中1 A(3) イ(イ)／中2 A(2) イ(イ)（教科書により扱う学年が異なる）",
+      "courseRefStatus": "confirmed",
+      "misconception": "10＋30＝40％と足す／25％でも同じ量ずつ混ぜればよいと思う"
+    },
+    "predict": true
+  },
+  {
+    "id": "5-4",
+    "kind": "stretch",
+    "title": {
+      "display": "2かい ねさげ",
+      "tts": "にかい ねさげ"
+    },
+    "goal": "40",
+    "max": 60,
+    "base": 1,
+    "hint": "h5_4",
+    "name": "n5_4",
+    "real": "r5_4",
+    "tolerance": "0",
+    "stage": 5,
+    "play": "stretch",
+    "titleKey": "t5_4",
+    "rounds": [
+      {
+        "phase": "try",
+        "instruction": {
+          "display": "おなじ わりあいで 2かい ねさげしよう",
+          "tts": "おなじ わりあいで にかい ねさげしよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "knob": {
+            "kind": "rate",
+            "step": "1/200",
+            "times": 2
+          },
+          "baseTape": 1000,
+          "tapeStart": 0,
+          "label": {
+            "display": "1000円→640円",
+            "tts": "せんえんから ろっぴゃくよんじゅうえん"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.64,
+          "tolerance": 0
+        }
+      },
+      {
+        "phase": "are",
+        "instruction": {
+          "display": "おなじ わりあいで 2かい ねさげしよう",
+          "tts": "おなじ わりあいで にかい ねさげしよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "knob": {
+            "kind": "rate",
+            "step": "1/200",
+            "times": 2
+          },
+          "baseTape": 1000,
+          "tapeStart": 0,
+          "label": {
+            "display": "1000円→810円",
+            "tts": "せんえんから はっぴゃくじゅうえん"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.81,
+          "tolerance": 0
+        },
+        "bubble": [
+          {
+            "display": "19％の はんぶん ずつ",
+            "tts": "じゅうきゅうぱーせんとの はんぶん ずつ"
+          },
+          {
+            "display": "なのに ずれた？",
+            "tts": "なのに ずれた？"
+          }
+        ],
+        "bubbleOn": "naive",
+        "naiveAnswer": 19
+      },
+      {
+        "phase": "again",
+        "instruction": {
+          "display": "おなじ わりあいで 2かい ねさげしよう",
+          "tts": "おなじ わりあいで にかい ねさげしよう"
+        },
+        "setup": {
+          "scales": [
+            "yen"
+          ],
+          "knob": {
+            "kind": "rate",
+            "step": "1/200",
+            "times": 2
+          },
+          "baseTape": 1000,
+          "tapeStart": 0,
+          "label": {
+            "display": "1000円→490円",
+            "tts": "せんえんから よんひゃくきゅうじゅうえん"
+          }
+        },
+        "target": {
+          "kind": "ratio",
+          "value": 0.49,
+          "tolerance": 0
+        }
+      }
+    ],
+    "hints": [
+      {
+        "level": 1,
+        "visual": "guide19"
+      },
+      {
+        "level": 2,
+        "text": {
+          "display": "2かいとも おなじ ばいで ちぢめて みよう",
+          "tts": "にかいとも おなじ ばいで ちぢめて みよう"
+        }
+      },
+      {
+        "level": 3,
+        "demo": "demo19"
+      }
+    ],
+    "naming": {
+      "text": {
+        "display": "2かい つづけて x％びき なら (1−x/100)²ばい。かける {数|かず}が 2かい かさなる。",
+        "tts": "にかい つづけて えっくす ぱーせんと びき なら いち ひく ひゃくぶんの えっくす の にじょう ばい。かける かずが にかい かさなる。"
+      },
+      "picture": "figure19"
+    },
+    "adult": {
+      "aim": "同じ率を2回かける変化を二次方程式 1000(1−x)²＝810 で表す",
+      "grade": "中3",
+      "courseRef": "中3 A(3) ア(ア)(イ)・イ(イ)",
+      "courseRefStatus": "confirmed",
+      "misconception": "合計19％下げるのだから9.5％ずつ下げればよいと考える"
+    }
+  }
+]

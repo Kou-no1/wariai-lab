@@ -1,0 +1,404 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(#d2e7dc 1px, transparent 1px) 0 0/24px 24px,
+    #f5faf1;
+  color: #193e4a;
+  font:
+    bold 18px system-ui,
+    sans-serif;
+}
+main {
+  margin: auto;
+  max-width: 800px;
+  text-align: center;
+  padding: 16px;
+}
+button {
+  min-height: 50px;
+  min-width: 50px;
+  padding: 8px 12px;
+  border: 2px solid #25495b;
+  border-radius: 18px;
+  background: white;
+  color: inherit;
+  box-shadow: 0 4px #25495b;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+button[aria-pressed="true"] {
+  background: #bcebd8;
+}
+:focus-visible {
+  outline: 4px solid #8851cc;
+  outline-offset: 4px;
+}
+.mascot {
+  width: 136px;
+  margin: 9vh auto 0;
+}
+h1 {
+  font-size: clamp(24px, 6vw, 42px);
+  margin: 4px auto;
+  letter-spacing: -1px;
+}
+p {
+  line-height: 1.9;
+  margin: 12px auto 30px;
+}
+section,
+header,
+footer,
+.slider,
+aside {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+section button {
+  width: 46%;
+  padding: 14px 4px 24px;
+  background: #d0f3fd;
+  font-size: clamp(22px, 5vw, 32px);
+  border-radius: 30px;
+}
+#stretch {
+  background: #ffebaf;
+}
+.glow {
+  outline: 6px solid #ffc441;
+  animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    box-shadow: 0 0 26px #ffb134;
+  }
+}
+footer {
+  margin-top: 10vh;
+}
+#adult {
+  margin-left: auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+header {
+  gap: 6px;
+  font-size: 15px;
+  justify-content: space-between;
+}
+header b {
+  flex: 1;
+}
+header button {
+  padding: 4px 7px;
+}
+article {
+  margin: 24px auto 0;
+  padding: 18px 12px 26px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 6px 0 #d6e6dd;
+  max-width: 640px;
+}
+h2 {
+  font-size: clamp(18px, 4vw, 25px);
+  margin: 6px 0 15px;
+}
+svg {
+  width: 100%;
+  display: block;
+}
+#figure,
+.mini {
+  max-width: min(440px, 55vh);
+  margin: auto;
+}
+.legend,
+small {
+  font-size: 16px;
+}
+.slider {
+  margin: 16px auto 24px;
+  max-width: 470px;
+}
+.slider button {
+  font-size: 14px;
+  padding: 5px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  accent-color: #007e72;
+  touch-action: none;
+}
+#next,
+#check,
+#retry {
+  background: #ffda74;
+  width: 76%;
+  margin-top: 12px;
+}
+aside {
+  margin: auto;
+  font-size: 16px;
+}
+aside svg {
+  width: 72px;
+}
+strong {
+  background: #fff0ca;
+  border-radius: 18px;
+  padding: 10px;
+}
+.PERFECT {
+  background: #fff5c9;
+}
+.NAMING {
+  background: #daf7ec;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  article {
+    margin-top: 10px;
+    display: flow-root;
+    padding: 6px 10px 12px;
+  }
+  #figure,
+  .mini {
+    float: left;
+    width: 43%;
+  }
+  .mascot {
+    display: none;
+  }
+  section button {
+    width: 26%;
+    padding: 5px;
+  }
+  footer,
+  p {
+    margin: 8px;
+  }
+  #check,
+  #next,
+  #retry {
+    width: 44%;
+  }
+}
+main:focus {
+  outline: none;
+}
+.IDLE #figure,
+.DRAGGING #figure {
+  touch-action: none;
+  cursor: grab;
+}
+article p {
+  text-wrap: balance;
+}
+.line {
+  display: block;
+  font-size: clamp(13px, 3.55vw, 18px);
+}
+h2 {
+  font-size: clamp(16px, 4.15vw, 24px);
+}
+#strong {
+  background: #fb9360;
+}
+#equal {
+  background: #ffc293;
+}
+#weak {
+  background: #ffe7cb;
+}
+#figure {
+  max-width: min(416px, 49vh);
+}
+footer {
+  margin-top: 6vh;
+}
+#bottle {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  padding: 3px;
+  font-size: 15px;
+  user-select: none;
+  touch-action: none;
+}
+#bottle svg {
+  width: 45px;
+}
+#bottle + #check {
+  width: 51%;
+  margin: 8px;
+  vertical-align: middle;
+}
+.mascot {
+  margin: 4vh 34% 0 auto;
+  width: clamp(126px, 24vw, 176px);
+}
+.wave {
+  transform-origin: 220px 154px;
+  animation: wave 0.8s ease-in-out infinite alternate;
+}
+@keyframes wave {
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes hint {
+  to {
+    opacity: 0.48;
+  }
+}
+.pulse .bar {
+  animation: hint 0.85s infinite alternate;
+}
+#stretch.glow {
+  animation: none;
+}
+section button {
+  min-height: clamp(220px, 34vh, 320px);
+}
+#figure[role="slider"] {
+  touch-action: none;
+  user-select: none;
+  outline-offset: 3px;
+}
+#figure.press {
+  background: #f1fbff;
+}
+#figure:focus-visible {
+  outline: 3px solid #6745ad;
+}
+article p {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+article {
+  padding: 12px;
+  margin-top: 18px;
+}
+article h2 {
+  line-height: 1.65;
+}
+article i {
+  display: block;
+  border-radius: 12px;
+  height: 12px;
+  margin-bottom: 5px;
+}
+article button[id^="pick"] {
+  font-size: 15px;
+  margin: 4px;
+  padding: 8px;
+}
+.cups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cups button {
+  font-size: 16px;
+}
+#clear {
+  grid-column: span 2;
+}
+.answer {
+  margin: 4px;
+}
+@media (max-height: 500px) {
+  section button {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.directory button {
+  font-size: 14px;
+}
+.pots {
+  display: flex;
+}
+.pots div {
+  width: 20%;
+}
+summary {
+  cursor: pointer;
+  padding: 14px;
+  min-height: 52px;
+}
+details {
+  margin: 16px 0;
+  background: white;
+  border-radius: 20px;
+  text-align: left;
+  padding: 6px 15px;
+}
+#map {
+  margin: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ghost {
+    animation: guide 3s both;
+  }
+  @keyframes guide {
+    from {
+      transform: translate(var(--dx), var(--dy));
+      opacity: 0.5;
+    }
+    to {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+}
+@media (min-height: 650px) {
+  .mascot {
+    margin: 6vh 36% 0 auto;
+    transform: rotate(9deg);
+  }
+  section button {
+    min-height: clamp(250px, 39vh, 355px);
+  }
+  footer {
+    margin-top: 8vh;
+  }
+}
+.NAMING p,
+.REAL p {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@supports (word-break: auto-phrase) {
+  .NAMING p,
+  .REAL p {
+    word-break: auto-phrase;
+  }
+}
