@@ -56,8 +56,7 @@ function drawing(b: Bridge) {
   const price = id === "5-4",
     first = price ? q(1000) : base,
     last = price ? q(810) : ans;
-  let max = first.sub(last).n > 0n ? first : last;
-  if (err && !price && err.value.sub(max).n > 0n) max = err.value;
+  const max = first.sub(last).n > 0n ? first : last;
   const w = (v: R) => v.div(max).mul(q(272)).svg(),
     x = 24,
     A = w(first),
@@ -78,7 +77,13 @@ function drawing(b: Bridge) {
   const bar = (y: number, size: number, color: string, n = 1) =>
     line(x, y, size, color, n, full);
   const label = (y: number, size: number, v: string, c: string) =>
-    text(Math.max(49, Math.min(268, x + size)), y, v, c);
+    text(
+      x + size,
+      y,
+      v,
+      c,
+      size > 238 && v.length > 3 ? "end" : size < 42 ? "start" : "middle",
+    );
   if (p.type === "tape") {
     art =
       bar(36, A, green, id === "1-1" ? 1 : 2) +
@@ -107,7 +112,7 @@ function drawing(b: Bridge) {
       bar(36, A, green, n) +
       bar(85, B, orange, k) +
       label(22, A, given, green) +
-      label(72, B, target, orange);
+      label(72, B, id === "4-4" && show(1) ? "ジュース 3" : target, orange);
     if (id === "5-3")
       art +=
         line(x + B, 85, A - B, purple, 1, full) +
@@ -158,9 +163,13 @@ function drawing(b: Bridge) {
       );
   }
   if (err) {
-    const length = w(err.position);
+    const beyond = err.position.sub(max).n > 0n;
+    const length = w(beyond ? max : err.position);
+    const end = beyond
+      ? `<path class="overflow-arrow" d="M296 117l13 7-13 7Z" fill="#b32631"/>`
+      : `<circle cx="${x + length}" cy="124" r="4" fill="#b32631"/>`;
     art +=
-      `<g class="mistake"><path d="M24 124h${length}" stroke="#b32631" stroke-width="4" stroke-dasharray="5 3"/><circle cx="${24 + length}" cy="124" r="4" fill="#b32631"/></g>` +
+      `<g class="mistake"><path d="M24 124h${length}" stroke="#b32631" stroke-width="4" stroke-dasharray="5 3"/>${end}</g>` +
       text(
         160,
         145,

@@ -177,8 +177,7 @@
             "tts": "れいてんごばいなのに ちいさく なった？"
           }
         ],
-        "naiveAnswer": 8,
-        "bubbleOn": "naive"
+        "bubbleOn": "perfect"
       },
       {
         "phase": "again",

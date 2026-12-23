@@ -19,15 +19,14 @@ export function solve(formula: string): R {
       .sub(parse(rate).mul(parse(total)))
       .div(parse(a.slice(0, -1)).sub(parse(rate)));
   }
-  if (b === "(1" && op === "×" && op2 === "−" && op3 === "＝") {
-    if (c === "2x/100)")
-      return q(1)
-        .sub(parse(d).div(parse(a)))
-        .mul(q(50));
-    if (c === "x/100)²")
+  if (op === "×" && op2 === "＝" && b.startsWith("(")) {
+    const price = parse(a),
+      target = parse(c);
+    if (b === "(1−2x/100)") return q(1).sub(target.div(price)).mul(q(50));
+    if (b === "(1−x/100)²")
       for (let t = 0; t <= 100; t++) {
-        const k = q(100 - t, 100);
-        if (same(parse(a).mul(k).mul(k), parse(d))) return q(t);
+        const factor = q(100 - t, 100);
+        if (same(price.mul(factor).mul(factor), target)) return q(t);
       }
     throw Error(f);
   }
@@ -173,6 +172,20 @@ export class Bridge {
 }
 export function feedback(p: Problem, index: number) {
   const value = solve(p.wrong[index].formula);
+  // The subtraction counts misses, whereas the lower axis is measured in multiples.
+  if (p.id === "2-1" && p.wrong[index].formula.includes("−")) {
+    const total = parse(p.formula.split(" ÷ ")[1]);
+    return {
+      value,
+      position: value.div(total),
+      extra:
+        "はずれた " +
+        exact(value) +
+        "回（" +
+        exact(value.div(total)) +
+        "ばい）",
+    };
+  }
   if (p.id !== "5-4") return { value, position: value, extra: "" };
   const k = q(1).sub(value.div(q(100)));
   return {

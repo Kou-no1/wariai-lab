@@ -59,6 +59,21 @@ problems.forEach((p, j) => {
   assert.equal(tokens(p).length, 3);
   assert.equal(new Set(p.roles).size, 3);
   assert.equal(new Set(p.units).size, 3);
+  for (const f of [
+    p.formula,
+    ...p.equivalentFormulas,
+    ...p.wrong.map((w) => w.formula),
+  ]) {
+    for (const card of f.split(" ")) {
+      let depth = 0;
+      for (const c of card) {
+        if (c === "(") depth++;
+        if (c === ")") depth--;
+        assert(depth >= 0, p.id + " " + card);
+      }
+      assert.equal(depth, 0, p.id + " " + card);
+    }
+  }
   budget(p.question, 100);
   budget(p.check, 32);
   p.steps.forEach((s) => budget(s, 32));

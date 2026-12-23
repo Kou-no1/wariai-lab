@@ -1,3 +1,4 @@
+import { plain } from "./speech";
 import { Bridge, problems, mark } from "./word";
 import { wordView } from "./bridge";
 import "./bridge.css";
@@ -601,11 +602,6 @@ function game() {
     `<article class="${state}"><h2 role="status">${title}</h2>${state === "REAL" ? `<div class="mini">${real()}</div><p>${label(m().real)}</p><button class="challenge" id="word-${i}">もんだいに ちょうせん</button>${btn("next")}${btn("map")}` : `<div class="legend">${play ? `<span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" fill="#ffcf74" stroke="#20485a" stroke-width="2"/></svg>${badge}</span>` : tag}${goals(r).length > 1 && !discrete() ? "　" + (checkpoint + 1) + "/2" : ""}</div><div id="figure" ${play && !discrete() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="' + max() + '"' : 'role="img"'} aria-label="${m().title.tts}">${figure()}</div>${action}`}</article>`
   );
 }
-function plain(el: Element) {
-  const node = el.cloneNode(true) as Element;
-  node.querySelectorAll("rt").forEach((rt) => rt.remove());
-  return node.textContent;
-}
 function garden() {
   const pots = Array.from({ length: 5 }, (_, j) => {
     const leaves = list
@@ -1032,7 +1028,7 @@ root.onclick = (e) => {
         const u = new SpeechSynthesisUtterance(
           [
             ...root.querySelectorAll(
-              "h1,h2,.prompt,.feedback,.guide,.rack,output,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line)),.line,button:not(#read,#mute,#adult)",
+              "h1,h2,.prompt,.feedback,.guide,.rack,output,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line),.prompt strong),.line,button:not(#read,#mute,#adult,.prompt button)",
             ),
           ]
             .map(
@@ -1042,7 +1038,7 @@ root.onclick = (e) => {
                   (c) =>
                     c.display.replace(/\{(.+?)\|(.+?)\}/g, "$1") === plain(el),
                 )?.tts ||
-                el.textContent,
+                plain(el),
             )
             .join("。"),
         );

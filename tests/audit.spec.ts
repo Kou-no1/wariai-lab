@@ -75,7 +75,7 @@ test("full path", async ({ page: p }, info) => {
         return errors;
       }),
     ).toEqual([]);
-    if (name)
+    if (name && process.env.CAPTURE !== "0")
       await p.screenshot({
         path: "shots/" + info.project.name + "-" + name + ".png",
         fullPage: true,
@@ -467,6 +467,35 @@ test("word problems all steps", async ({ page: p }, info) => {
     if (!r.url().startsWith(info.project.use.baseURL!)) errors.push(r.url());
   });
   const check = async (name = "") => {
+    const geometry = await p.locator(".model svg").evaluate((svg) => {
+      const { width, height } = (svg as SVGSVGElement).viewBox.baseVal;
+      const labels = Array.from(svg.querySelectorAll("text"), (el) => ({
+        v: el.textContent,
+        r: el.getBBox(),
+      }));
+      const issues: string[] = [];
+      labels.forEach(({ v, r }, i) => {
+        if (
+          r.x < 0 ||
+          r.y < 0 ||
+          r.x + r.width > width ||
+          r.y + r.height > height
+        )
+          issues.push(v + " outside: " + [r.x, r.y, r.width, r.height]);
+        for (const { v: t, r: b } of labels.slice(i + 1)) {
+          if (
+            r.x < b.x + b.width &&
+            b.x < r.x + r.width &&
+            r.y < b.y + b.height &&
+            b.y < r.y + r.height
+          )
+            issues.push(v + " overlaps " + t);
+        }
+      });
+      return issues;
+    });
+    expect(geometry, p.url() + " " + name).toEqual([]);
+
     expect(
       await p.evaluate(() => {
         const h = document.querySelector("header")!.getBoundingClientRect();
@@ -487,7 +516,7 @@ test("word problems all steps", async ({ page: p }, info) => {
       }),
       name,
     ).toBeTruthy();
-    if (name && ["phone", "laptop"].includes(info.project.name))
+    if (name && process.env.CAPTURE !== "0" && ["phone", "laptop"].includes(info.project.name))
       await p.screenshot({
         path: "shots/" + info.project.name + "-word-" + name + ".png",
         fullPage: true,
@@ -507,7 +536,10 @@ test("word problems all steps", async ({ page: p }, info) => {
   for (const [i, w] of wp.entries()) {
     const sample = [
       "1-1",
+      "2-1",
       "2-2",
+      "4-2",
+      "4-4",
       "3-2",
       "3-3",
       "4-3",
@@ -525,16 +557,22 @@ test("word problems all steps", async ({ page: p }, info) => {
         await click("slot", w.roles[j]);
       }
     }
-    for (const _ of w.conversion) await click("convert");
+    for (const _ of w.conversion) {
+      const c = p.locator(".conversion button");
+      await expect(c).toBeEnabled();
+      await c.scrollIntoViewIfNeeded();
+      await expect(c).toBeInViewport({ ratio: 0.99 });
+      if (info.project.use.hasTouch) await c.tap();
+      else await c.click();
+    }
     await check();
-    if (sample)
-      for (const [k, err] of w.wrong.entries()) {
-        await formula(err.formula);
-        await expect(p.locator(".mistake")).toHaveCount(1);
-        await expect(p.locator(".feedback")).toHaveText(err.hint);
-        await check(w.id + "-wrong-" + k);
-        await click("clear");
-      }
+    for (const [k, err] of w.wrong.entries()) {
+      await formula(err.formula);
+      await expect(p.locator(".mistake")).toHaveCount(1);
+      await expect(p.locator(".feedback")).toHaveText(err.hint);
+      await check(sample ? w.id + "-wrong-" + k : "");
+      await click("clear");
+    }
     await formula(w.equivalentFormulas[0] ?? w.formula);
     await check(sample ? w.id + "-answer" : "");
     for (const k of w.id === "4-4" ? "3/2" : w.answer) await click("key", k);
@@ -582,4 +620,32 @@ test("word progress persists apart from play and resets", async ({
   await p.click("#reset");
   await p.click("#confirm");
   expect(await read()).toEqual({});
+});
+test("read prompt once without ruby duplication", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [{ lang: "ja-JP", localService: true }],
+        cancel() {},
+        speak(u: { text: string }) {
+          document.body.dataset.spoken = u.text;
+        },
+      },
+    });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        text: string;
+        constructor(text: string) {
+          this.text = text;
+        }
+      },
+    });
+  });
+  await page.goto("/?m=1-1&mode=word");
+  await expect(page.locator(".prompt rt").first()).toBeAttached();
+  await page.click("#read");
+  const spoken = await page.locator("body").getAttribute("data-spoken");
+  expect(spoken).toContain("赤いテープ");
+  expect(spoken).not.toMatch(/赤あか|青あお|何なん/);
+  expect(spoken?.match(/30cm/g)).toHaveLength(1);
 });

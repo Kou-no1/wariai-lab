@@ -295,3 +295,79 @@ for (const p of problems)
     expect(b.stage).toBe(5);
     expect(mark([p.id], p.id)).toEqual([p.id]);
   });
+import { wordView } from "../src/bridge";
+import { plain } from "../src/speech";
+import { chromium } from "@playwright/test";
+
+function diagram(id: string, error = -1) {
+  const b = new Bridge(problems.find((p) => p.id === id)!);
+  b.stage = 3;
+  b.error = error;
+  return wordView(b, false)
+    .split("<svg")[1]
+    .split("</svg>")[0]
+    .replace(/^[^>]*>/, "");
+}
+const widths = (svg: string) =>
+  Array.from(svg.matchAll(/class="strip"[^>]* width="([\d.]+)"/g), (m) =>
+    Number(m[1]),
+  );
+it("2-1 places both ends of the 12/20 guide at 0.6; 4-4 has three equal parts to two", () => {
+  const svg = diagram("2-1");
+  const [, total, part] = svg.match(/M([\d.]+) 29V92 M([\d.]+) 29V92/)!;
+  expect((+part - 24) / (+total - 24)).toBeCloseTo(0.6, 12);
+  const [green, orange] = widths(diagram("4-4"));
+  expect(orange / green).toBeCloseTo(1.5, 12);
+});
+for (const p of problems)
+  it(p.id + " wrong values keep the SVG scale and clip only overflow", () => {
+    const normal = diagram(p.id);
+    const base = R.parse(p.base),
+      end = p.id === "5-4" ? q(810) : R.parse(p.answer);
+    const max = p.id === "5-4" ? q(1000) : base.sub(end).n > 0n ? base : end;
+    for (const k of [0, 1]) {
+      const svg = diagram(p.id, k);
+      expect(svg.split('<g class="mistake">')[0]).toBe(normal);
+      const size = Number(svg.match(/M24 124h([\d.]+)/)![1]);
+      const pos = feedback(p, k).position;
+      const overflow = pos.sub(max).n > 0n;
+      expect(size).toBeCloseTo(
+        overflow ? 272 : pos.mul(q(272)).div(max).svg(),
+        10,
+      );
+      expect(svg.includes("overflow-arrow")).toBe(overflow);
+      expect(svg.includes("<circle")).toBe(!overflow);
+    }
+  });
+it("balanced word cards including both discounts", () => {
+  for (const p of problems)
+    for (const f of [
+      p.formula,
+      ...p.equivalentFormulas,
+      ...p.wrong.map((w) => w.formula),
+    ]) {
+      for (const card of f.split(" "))
+        expect(card.replace(/\([^()]*\)/g, "")).not.toMatch(/[()]/);
+    }
+  expect(problems[19].formula.split(" ")).toEqual([
+    "1000",
+    "×",
+    "(1−x/100)²",
+    "＝",
+    "810",
+  ]);
+  expect(solve(problems[19].wrong[0].formula)).toEqual(q(19, 2));
+});
+it("ruby speech fallback drops readings and preserves the original DOM", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(
+      "<p>これは<ruby>赤<rt>あか</rt></ruby>い<ruby>本<rt>ほん</rt></ruby></p>",
+    );
+    expect(await page.locator("p").evaluate(plain)).toBe("これは赤い本");
+    expect(await page.locator("rt").count()).toBe(2);
+  } finally {
+    await browser.close();
+  }
+}, 15000);
