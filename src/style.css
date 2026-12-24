@@ -598,3 +598,38 @@ article:has(#doses) #figure {
 .dose span {
   white-space: nowrap;
 }
+.pull-guide {
+  pointer-events: none;
+}
+.guiding-paused .pull-guide,
+.still-arrow {
+  display: none;
+}
+@keyframes pull-to-one {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  75%,
+  100% {
+    transform: translateX(var(--travel));
+  }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pull-hand {
+    animation: pull-to-one 2.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .still-arrow {
+    display: inline;
+  }
+}

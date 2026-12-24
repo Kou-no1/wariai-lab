@@ -67,6 +67,7 @@ function vessels({ glasses }: Model) {
 }
 function tapes(z: Model, id: string) {
   const { ref, parts, bars, unit, cut } = z;
+  const compare = id === "2-1" || id === "2-4";
   const largest = bars.reduce(
     (v, b) => (b.amount.sub(v).n > 0 ? b.amount : v),
     ref,
@@ -78,12 +79,25 @@ function tapes(z: Model, id: string) {
     '<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#ffdb80"/><path d="M0 7L7 0" stroke="#994824" stroke-width="2"/></pattern></defs>';
   let labels = "";
   bars.forEach(({ name, amount }, j) => {
-    const y = 31 + j * (bars.length === 3 ? 45 : 60),
+    const y = compare ? 12 + j * 66 : 31 + j * (bars.length === 3 ? 45 : 60),
       w = width(amount);
     art +=
-      text(33, y + 19, name, 14) + box(x, y, w, 28, j ? "#ffad52" : "#57cab9");
+      text(
+        33,
+        y + 19,
+        id === "2-1"
+          ? j
+            ? "はいった"
+            : "うった"
+          : id === "2-4"
+            ? j
+              ? "ことし"
+              : "きょねん"
+            : name,
+        14,
+      ) + box(x, y, w, 28, j ? "#ffad52" : "#57cab9");
     if (w > base) art += box(x + base, y, w - base, 28, "url(#hatch)");
-    if (w < base)
+    if (w < base && !compare)
       art += box(
         x + w,
         y,
@@ -93,7 +107,7 @@ function tapes(z: Model, id: string) {
         'stroke="#ad6325" stroke-dasharray="4 3" stroke-width="1.8"',
       );
     const limit =
-      (cut && j) || (!id.startsWith("1-") && amount.sub(ref).n < 0n)
+      (cut && j) || (!compare && !id.startsWith("1-") && amount.sub(ref).n < 0n)
         ? ref
         : amount;
     for (let k = 0; k <= 2 * parts; k++) {
@@ -101,6 +115,10 @@ function tapes(z: Model, id: string) {
       if (boundary.sub(limit).n > 0n) break;
       const pos = width(boundary);
       art += `<path class="division row${j}" d="M${x + pos} ${y}v28" stroke="#194754" opacity=".7"/>`;
+    }
+    if (compare) {
+      labels += text(x + w, y + 48, f(amount.div(ref)), 18, "#60369b");
+      return;
     }
     const val =
       f(amount) + unit + (cut && j ? " と " + f(ref.sub(amount)) : "");
@@ -120,8 +138,8 @@ function tapes(z: Model, id: string) {
     );
   });
   art +=
-    `<path class="reference" d="M${x + base} 21V${bars.length === 3 ? 154 : 126}" stroke="#6440a0" stroke-width="2.3" stroke-dasharray="5 3"/>` +
-    (id.startsWith("1-")
+    `<path class="reference" d="M${x + base} ${compare ? 6 : 21}V${compare ? 107 : bars.length === 3 ? 154 : 126}" stroke="#6440a0" stroke-width="2.3" stroke-dasharray="5 3"/>` +
+    (compare || id.startsWith("1-")
       ? ""
       : text(
           x + base,

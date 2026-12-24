@@ -47,10 +47,7 @@ export function scene(id: string, r: Round, stage = 0) {
         "3つに わけても おなじ こさにしよう",
       ];
     case "2-1":
-      return [
-        l + "　" + b + "回中 " + s.compareTape + "回成功",
-        b + "回の テープを 1に そろえよう",
-      ];
+      return [l, r.instruction.display];
     case "2-2":
     case "2-3":
       return [
@@ -58,10 +55,7 @@ export function scene(id: string, r: Round, stage = 0) {
         "ジュースを " + l + (/^\d+$/.test(l) ? "%" : "") + " まで そそごう",
       ];
     case "2-4":
-      return [
-        "きょねん " + b + "人・ことし " + s.compareTape + "人",
-        "きょねんの " + b + "人を 1に そろえよう",
-      ];
+      return ["トマトの かず", r.instruction.display];
     case "3-1":
       return ["おかし " + n + "g", n + "gを " + l.split(" ")[0] + " ふやそう"];
     case "3-2":

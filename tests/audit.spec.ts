@@ -85,13 +85,23 @@ test("full path", async ({ page: p }, info) => {
   await audit("top");
   await click("stretch");
   const times: number[] = [];
+  const samples: {
+    id: string;
+    round: number;
+    tick: number;
+    axis: string;
+    total: number;
+    sync: number;
+  }[] = [];
   const move = async (
+    id: string,
+    round: number,
     t: number,
     limit: number,
     vertical: boolean,
     h: number,
   ) => {
-    const ms = await p.locator("#figure").evaluate(
+    const sample = await p.locator("#figure").evaluate(
       async (el, [n, max, vert, height]) => {
         const b = el.getBoundingClientRect(),
           s = b.width / 320;
@@ -109,12 +119,20 @@ test("full path", async ({ page: p }, info) => {
         el.dispatchEvent(new PointerEvent("pointerup", e));
         if (el.getAttribute("aria-valuenow") !== String(n))
           throw Error(el.outerHTML.slice(0, 200));
+        const sync = performance.now() - t;
         await new Promise(requestAnimationFrame);
-        return performance.now() - t;
+        return { total: performance.now() - t, sync };
       },
       [t, limit, +vertical, h],
     );
-    times.push(ms);
+    times.push(sample.total);
+    samples.push({
+      id,
+      round,
+      tick: t,
+      axis: vertical ? "vertical" : "horizontal",
+      ...sample,
+    });
   };
   for (const [idx, m] of ms.entries()) {
     for (const [j, r] of (
@@ -155,14 +173,14 @@ test("full path", async ({ page: p }, info) => {
       }
       if (idx === 18 && j > 0) await audit("5-3-round" + (j + 1));
       if (idx === 2 && !j) {
-        await move(400, 1000, true, 160);
+        await move(m.id, j + 1, 400, 1000, true, 160);
         await click("check");
         await expect(p.locator("h2")).toHaveText("おしい！");
         await audit("1-3-close");
         await click("retry");
       }
       if (idx === 0 && j === 1) {
-        await move(8, 12, false, 0);
+        await move(m.id, j + 1, 8, 12, false, 0);
         await click("check");
         await expect(p.locator(".line")).toHaveCount(2);
         await click("retry");
@@ -189,6 +207,8 @@ test("full path", async ({ page: p }, info) => {
                   ? Math.round(val * 1000)
                   : val;
           await move(
+            m.id,
+            j + 1,
             t,
             idx === 14
               ? r.setup.baseTape!
@@ -259,6 +279,8 @@ test("full path", async ({ page: p }, info) => {
       () => JSON.parse(localStorage.getItem("manabitane:wariai-lab:v1")!).done,
     ),
   ).toHaveLength(20);
+  if (process.env.FRAME_LOG)
+    console.log("FRAME_LOG " + JSON.stringify(samples));
   console.log("frames", times.length, "maximum ms", Math.max(...times));
   expect(Math.max(...times)).toBeLessThanOrEqual(100);
   await click("pour");
@@ -516,7 +538,11 @@ test("word problems all steps", async ({ page: p }, info) => {
       }),
       name,
     ).toBeTruthy();
-    if (name && process.env.CAPTURE !== "0" && ["phone", "laptop"].includes(info.project.name))
+    if (
+      name &&
+      process.env.CAPTURE !== "0" &&
+      ["phone", "laptop"].includes(info.project.name)
+    )
       await p.screenshot({
         path: "shots/" + info.project.name + "-word-" + name + ".png",
         fullPage: true,
@@ -648,4 +674,164 @@ test("read prompt once without ruby duplication", async ({ page }) => {
   expect(spoken).toContain("赤いテープ");
   expect(spoken).not.toMatch(/赤あか|青あお|何なん/);
   expect(spoken?.match(/30cm/g)).toHaveLength(1);
+});
+
+test("compare tapes: counts, handle, idle guide and exact ratios", async ({
+  page: p,
+}) => {
+  await p.clock.install();
+  for (const [id, rows] of [
+    [
+      "2-1",
+      [
+        [10, 6, "0.6"],
+        [8, 5, "0.625"],
+        [4, 3, "0.75"],
+      ],
+    ],
+    [
+      "2-4",
+      [
+        [8, 6, "0.75"],
+        [8, 10, "1.25"],
+        [5, 6, "1.2"],
+      ],
+    ],
+  ] as const) {
+    await p.goto("/?m=" + id);
+    for (const [base, n, value] of rows) {
+      const f = p.locator("#figure");
+      await expect(f).not.toContainText(/→|0\./);
+      await expect(f.locator(".shot")).toHaveCount(id === "2-1" ? base : 0);
+      if (id === "2-1")
+        await expect(f.locator('.shot:not([fill="white"])')).toHaveCount(n);
+      else await expect(f.locator(".tomato")).toHaveCount(base + n);
+      const grip = await f.locator(".grip").boundingBox();
+      const goal = await f.locator(".goal-shadow").boundingBox();
+      expect(grip!.width).toBeGreaterThanOrEqual(48);
+      const y = grip!.y + grip!.height / 2;
+      await p.mouse.move(grip!.x + grip!.width / 2, y);
+      await p.mouse.down();
+      await expect(f.locator(".pull-guide")).toHaveCSS("display", "none");
+      if (base === 10) {
+        await p.mouse.up();
+        await p.clock.fastForward(5100);
+        await expect(f.locator(".pull-guide")).toHaveCSS("display", "inline");
+        await p.emulateMedia({ reducedMotion: "reduce" });
+        await expect(f.locator(".still-arrow")).toBeVisible();
+        await expect(f.locator(".pull-hand")).toHaveCSS(
+          "animation-name",
+          "none",
+        );
+        await p.mouse.down();
+      }
+      await p.mouse.move(goal!.x + goal!.width, y, { steps: 3 });
+      await p.mouse.up();
+      await expect(f).toHaveAttribute("aria-valuenow", "40");
+      await p.locator("#check").click();
+      await expect(p.locator(".solution svg text")).toHaveText([
+        id === "2-1" ? "うった" : "きょねん",
+        id === "2-1" ? "はいった" : "ことし",
+        "1",
+        value,
+      ]);
+      await p.locator("#next").click();
+    }
+  }
+});
+
+test("warm audio once per page, respect mute and direct entry", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      constructor() {
+        super();
+        performance.mark("audio-init");
+      }
+    };
+  });
+  const count = () =>
+    page.evaluate(() => performance.getEntriesByName("audio-init").length);
+  for (const entry of ["stretch", "pour"]) {
+    await page.goto("/");
+    expect(await count()).toBe(0);
+    await page.click("#" + entry);
+    expect(await count()).toBe(1);
+    await page.locator("#figure").press("ArrowRight");
+    expect(await count()).toBe(1);
+  }
+  // Reach the map without initializing audio, then restore support at entry.
+  await page.goto("/?m=1-1");
+  await page.evaluate(() => {
+    Object.defineProperty(window, "testAudio", { value: window.AudioContext });
+    Object.defineProperty(window, "AudioContext", {
+      value: undefined,
+      configurable: true,
+    });
+  });
+  for (const n of [8, 12, 10]) {
+    await page.locator("#figure").evaluate((el, tick) => {
+      const b = el.getBoundingClientRect();
+      const e = {
+        bubbles: true,
+        clientX: b.left + ((16 + (288 * tick) / 12) * b.width) / 320,
+        clientY: b.top + 90,
+        pointerId: 1,
+      };
+      for (const type of ["pointerdown", "pointerup"])
+        el.dispatchEvent(new PointerEvent(type, e));
+    }, n);
+    await page.click("#check");
+    await page.click("#next");
+  }
+  await page.click("#next");
+  await page.click("#map");
+  await page.evaluate(() => {
+    Object.defineProperty(window, "AudioContext", {
+      value: Reflect.get(window, "testAudio"),
+    });
+  });
+  expect(await count()).toBe(0);
+  await page.click("#go4");
+  expect(await count()).toBe(1);
+  await page.goto("/?m=1-1");
+  expect(await count()).toBe(0);
+  await page.locator("#figure").press("ArrowRight");
+  expect(await count()).toBe(1);
+  await page.click("#mute");
+  await page.goto("/");
+  await page.click("#stretch");
+  await page.locator("#figure").press("ArrowRight");
+  expect(await count()).toBe(0);
+  await page.click("#mute");
+  expect(await count()).toBe(1);
+  await page.click("#mute");
+  await page.click("#mute");
+  expect(await count()).toBe(1);
+});
+test("audio unavailable or blocked still allows playing", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "AudioContext", {
+      value: location.search
+        ? class {
+            constructor() {
+              throw Error("blocked");
+            }
+          }
+        : undefined,
+    });
+  });
+  for (const path of ["/", "/?blocked=1"]) {
+    await page.goto(path);
+    await page.click("#stretch");
+    const f = page.locator("#figure"),
+      before = await f.getAttribute("aria-valuenow");
+    await f.press("ArrowRight");
+    await expect(f).not.toHaveAttribute("aria-valuenow", before!);
+  }
+  expect(errors).toEqual([]);
 });

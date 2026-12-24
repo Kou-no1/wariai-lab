@@ -88,19 +88,26 @@ let round = 0,
   misses = 0,
   bubbles = 0;
 let ctx: AudioContext | undefined;
-function beep(win = false) {
+function warmAudio() {
   if (!sound || !window.AudioContext) return;
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
-    const o = ctx.createOscillator(),
-      g = ctx.createGain();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    return ctx;
+  } catch {}
+}
+function beep(win = false) {
+  const audio = warmAudio();
+  if (!audio) return;
+  try {
+    const o = audio.createOscillator(),
+      g = audio.createGain();
     o.frequency.value = win ? 880 : 410;
     g.gain.value = 0.045;
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
-    o.connect(g).connect(ctx.destination);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.09);
+    o.connect(g).connect(audio.destination);
     o.start();
-    o.stop(ctx.currentTime + 0.1);
+    o.stop(audio.currentTime + 0.1);
   } catch {}
 }
 const controls = () =>
@@ -405,24 +412,51 @@ function figure() {
       art += `<rect x="${19 + j * width(piece)}" y="119" width="${width(piece) - 6}" height="50" rx="7" fill="#24887b" fill-opacity=".13" stroke="#317c79" stroke-dasharray="5 4"/>`;
   } else if (s.compareTape) {
     const y = offset(q(tick).mul(q(s.compareTape, b)).div(q(span)), 288).svg();
+    const shots = m().id === "2-1";
+    const dots = shots
+      ? Array.from(
+          { length: b },
+          (_, j) =>
+            `<circle class="shot" cx="${160 + (j - (b - 1) / 2) * 26}" cy="17" r="9" stroke="#ae5313" stroke-width="2" fill="${j < s.compareTape! ? orange : "white"}"/>`,
+        ).join("")
+      : "";
+    const tomatoes = (n: number, top: number) =>
+      shots
+        ? ""
+        : Array.from(
+            { length: n },
+            (_, j) =>
+              `<g class="tomato" transform="translate(${143 + 17 * j} ${top})"><ellipse rx="7.5" ry="7" fill="#e54832"/><path d="M0 0L-6-6H-1L1-10L2-6H6Z" fill="#286c3a"/></g>`,
+          ).join("");
     art =
-      rect(16, 40, width(tick), 34, green) +
-      rect(16, 115, y, 34, orange) +
-      marks(16, 40, offset(q(tick, span), 288), 34) +
-      txt(95, 29, b + " → " + num(q(tick, 40))) +
+      dots +
       txt(
-        119,
-        106,
-        s.compareTape + " → " + num(q(tick, 40).mul(q(s.compareTape, b))),
+        72,
+        53,
+        (shots ? "うった " : "きょねん ") + b + (shots ? "かい" : "こ"),
+        16,
       ) +
-      line(gx, 29, gx, 166) +
-      txt(gx, 19, "1");
-    if (m().id === "2-1" && round === 1)
-      art += txt(
-        150,
-        199,
-        "A  0.6     B  " + num(q(tick, 40).mul(q(s.compareTape, b))),
-      );
+      tomatoes(b, 16) +
+      txt(
+        72,
+        151,
+        (shots ? "はいった " : "ことし ") +
+          s.compareTape +
+          (shots ? "かい" : "こ"),
+        16,
+      ) +
+      tomatoes(s.compareTape, 145) +
+      `<rect class="goal-shadow" x="16" y="64" width="${gx - 16}" height="34" rx="6" fill="#e1f6ef" stroke="#23775f" stroke-width="2" stroke-dasharray="5 4"/>` +
+      rect(16, 64, width(tick), 34, green) +
+      marks(16, 64, offset(q(tick, span), 288), 34) +
+      rect(16, 162, y, 34, orange) +
+      line(gx, 57, gx, 128) +
+      txt(gx, 48, "1", 19) +
+      `<g transform="translate(${x} 81)"><circle r="14" fill="white" stroke="#136754" stroke-width="4"/><path d="M-3 -6l6 6-6 6" stroke="#136754" stroke-width="3" stroke-linecap="round"/><circle class="grip" r="26" fill="transparent"/></g>`;
+    if (bad) art += txt(160, 121, a.low ? "▶" : "◀", 19);
+    else if (tick !== g[checkpoint])
+      art += `<g class="pull-guide" style="--travel:${gx - x}px"><path class="still-arrow" transform="translate(${x} 114) scale(${gx > x ? 1 : -1} 1)" d="M12 0H28M22 -6L28 0L22 6" fill="none" stroke="#533784" stroke-width="3"/><g class="pull-hand">${hand(x + 2, 122, 27)}</g></g>`;
+    return svg(art);
   } else if (s.mode === "cut") {
     art =
       rect(16, 88, 288, 48, green) +
@@ -664,7 +698,19 @@ function guidance() {
     "</details><details><summary>小5・45分の授業例</summary><p>0〜5分　2-1で10回中6回と8回中5回の記録を見せ、どちらが上手か予想します。</p><p>5〜15分　各自でテープを1まで伸ばします。</p><p>15〜22分　Bが上回った理由を隣同士で話します。</p><p>22〜30分　別の記録を紙に描いて比べます。</p><p>30〜37分　命名カードを読み、気づきを一行書きます。</p><p>37〜45分　学級の記録に置き換えて考えます。</p></details><details><summary>家庭での声かけ</summary><p>「どっちが濃いと思う？」「さっきと何が違った？」「家のジュースでも同じかな？」と聞いてみてください。速さを競わず、基準をそろえた手の動きをほめましょう。</p></details>"
   );
 }
+let guideTimer = 0;
+function pauseGuide() {
+  const el = root.querySelector("#figure");
+  if (!el) return;
+  el.classList.add("guiding-paused");
+  clearTimeout(guideTimer);
+  guideTimer = window.setTimeout(
+    () => el.classList.remove("guiding-paused"),
+    5000,
+  );
+}
 function render() {
+  clearTimeout(guideTimer);
   stop();
   root.innerHTML =
     (teacher ? label("teacher") : "") +
@@ -699,7 +745,11 @@ function render() {
     const say = (selector: string, k?: Kid) => {
       if (k) root.querySelector(selector)?.setAttribute("aria-label", k.tts);
     };
-    if (state === "PREDICT") say("h2", r.instruction);
+    if (
+      state === "PREDICT" ||
+      (r.setup.compareTape && (state === "IDLE" || state === "DRAGGING"))
+    )
+      say("h2", r.instruction);
     if (state === "NAMING") say(".naming", m().naming.text);
     r.bubble?.forEach((k, j) => say(".line:nth-of-type(" + (j + 1) + ")", k));
   }
@@ -726,7 +776,15 @@ function describe() {
       (s.scales.includes("yen") ? "えん" : "ぐらむ");
   else if (s.compareTape)
     spoken =
-      num(q(tick, 40)) + "、" + num(q(tick, 40).mul(q(s.compareTape, base())));
+      (m().id === "2-1"
+        ? "うった " + base() + "かい、はいった " + s.compareTape + "かい"
+        : "きょねん " + base() + "こ、ことし " + s.compareTape + "こ") +
+      "、みどりは " +
+      (tick === goals(data())[0]
+        ? "いちの せん"
+        : tick < goals(data())[0]
+          ? "せんの ひだり"
+          : "せんの みぎ");
   else if (s.mode === "cut") spoken = tick + "たい" + (base() - tick);
   else if (mixed(data()))
     spoken = num(q(tick, 1000).mul(q(300))) + "みりりっとる、" + spoken;
@@ -740,6 +798,7 @@ function describe() {
   el.setAttribute("aria-valuetext", spoken);
 }
 function update(n: number) {
+  if (setup().compareTape) pauseGuide();
   state = "DRAGGING";
   tick = Math.min(max(), Math.max(0, quantize(data(), n)));
   root.dataset.state = state;
@@ -778,7 +837,13 @@ function ghost() {
     )!;
     x = 16 + offset(q(ideal, max()), 288).svg();
     y = Y = 165;
-  } else x = 16 + offset(q(goal, spanForInput()), 288).svg();
+  } else {
+    x = 16 + offset(q(goal, spanForInput()), 288).svg();
+    if (r.setup.compareTape) {
+      X = 16 + offset(q(tick, spanForInput()), 288).svg();
+      y = Y = 122;
+    }
+  }
   return (
     '<g class="ghost" style="--dx:' +
     (X - x) +
@@ -860,7 +925,9 @@ root.onpointerdown = (e) => {
   oy = e.clientY;
   held = false;
   if (e.isTrusted) root.setPointerCapture(active);
-  if (!pour()) drag(e);
+  if (setup().compareTape && (e.target as Element).closest(".grip"))
+    pauseGuide();
+  else if (!pour()) drag(e);
   else {
     beep();
     root.querySelector("#figure")!.classList.add("press");
@@ -891,6 +958,7 @@ root.onpointermove = (e) => {
 };
 root.onpointerup = (e) => {
   if (e.pointerId === active) {
+    if (setup().compareTape) pauseGuide();
     if (!held && pour()) drag(e);
     root.querySelector("#figure")?.classList.remove("press");
     stop();
@@ -937,6 +1005,13 @@ root.onclick = (e) => {
   const b = (e.target as Element).closest("button");
   if (!b) return;
   const id = b.id;
+  if (
+    id === "stretch" ||
+    id === "pour" ||
+    /^go\d+$/.test(id) ||
+    id.startsWith("word-")
+  )
+    warmAudio();
   if (id.startsWith("word-")) {
     start(Number(id.slice(5)), true);
     window.scrollTo(0, 0);
