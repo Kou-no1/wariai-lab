@@ -246,12 +246,13 @@ function figure() {
     w: number | R,
     h: number,
     vertical = false,
+    parts = count,
   ) =>
     '<g class="marks" data-parts="' +
-    count +
+    parts +
     '">' +
-    Array.from({ length: count - 1 }, (_, k) => {
-      const pos = q(k + 1, count)
+    Array.from({ length: parts - 1 }, (_, k) => {
+      const pos = q(k + 1, parts)
         .mul(vertical ? q(h) : typeof w === "number" ? q(w) : w)
         .svg();
       return vertical
@@ -411,7 +412,8 @@ function figure() {
     for (let j = 0; j < (i === 0 ? 2 : round === 1 ? 0 : 1); j++)
       art += `<rect x="${19 + j * width(piece)}" y="119" width="${width(piece) - 6}" height="50" rx="7" fill="#24887b" fill-opacity=".13" stroke="#317c79" stroke-dasharray="5 4"/>`;
   } else if (s.compareTape) {
-    const y = offset(q(tick).mul(q(s.compareTape, b)).div(q(span)), 288).svg();
+    const cell = offset(q(tick, span * b), 288);
+    const lower = cell.mul(q(s.compareTape));
     const shots = m().id === "2-1";
     const dots = shots
       ? Array.from(
@@ -446,16 +448,17 @@ function figure() {
         16,
       ) +
       tomatoes(s.compareTape, 145) +
-      `<rect class="goal-shadow" x="16" y="64" width="${gx - 16}" height="34" rx="6" fill="#e1f6ef" stroke="#23775f" stroke-width="2" stroke-dasharray="5 4"/>` +
-      rect(16, 64, width(tick), 34, green) +
-      marks(16, 64, offset(q(tick, span), 288), 34) +
-      rect(16, 162, y, 34, orange) +
+      `<rect class="goal-shadow" x="16" y="64" width="${gx - 16}" height="23" rx="6" fill="#e1f6ef" stroke="#23775f" stroke-width="2" stroke-dasharray="5 4"/>` +
+      rect(16, 64, width(tick), 23, green) +
+      marks(16, 64, cell.mul(q(b)), 23) +
+      rect(16, 162, lower.svg(), 23, orange) +
+      marks(16, 162, lower, 23, false, s.compareTape) +
       line(gx, 57, gx, 128) +
       txt(gx, 48, "1", 19) +
-      `<g transform="translate(${x} 81)"><circle r="14" fill="white" stroke="#136754" stroke-width="4"/><path d="M-3 -6l6 6-6 6" stroke="#136754" stroke-width="3" stroke-linecap="round"/><circle class="grip" r="26" fill="transparent"/></g>`;
+      `<g transform="translate(${x} 103)"><circle r="14" fill="white" stroke="#136754" stroke-width="4"/><path d="M-3 -6l6 6-6 6" stroke="#136754" stroke-width="3" stroke-linecap="round"/><circle class="grip" r="26" fill="transparent"/></g>`;
     if (bad) art += txt(160, 121, a.low ? "▶" : "◀", 19);
     else if (tick !== g[checkpoint])
-      art += `<g class="pull-guide" style="--travel:${gx - x}px"><path class="still-arrow" transform="translate(${x} 114) scale(${gx > x ? 1 : -1} 1)" d="M12 0H28M22 -6L28 0L22 6" fill="none" stroke="#533784" stroke-width="3"/><g class="pull-hand">${hand(x + 2, 122, 27)}</g></g>`;
+      art += `<g class="pull-guide" style="--travel:${gx - x}px"><path class="still-arrow" transform="translate(${x} 114) scale(${gx > x ? 1 : -1} 1)" d="M12 0H28M22 -6L28 0L22 6" fill="none" stroke="#533784" stroke-width="3"/><g class="pull-hand">${hand(x + 2, 131, 24)}</g></g>`;
     return svg(art);
   } else if (s.mode === "cut") {
     art =

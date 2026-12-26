@@ -111,6 +111,7 @@ export function divisions(id: string, r: Round) {
   const s = r.setup;
   if (s.pourUnit === "cup")
     return s.cups!.find((c) => c.role === "mine")!.capacity!;
+  if (id === "2-1" || id === "2-4") return s.baseTape!;
   if (id.startsWith("1-")) return s.baseTape ?? 2;
   if (s.mode === "cut")
     return s.label!.display.split(":").reduce((n, v) => n + Number(v), 0);

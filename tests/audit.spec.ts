@@ -706,6 +706,41 @@ test("compare tapes: counts, handle, idle guide and exact ratios", async ({
       if (id === "2-1")
         await expect(f.locator('.shot:not([fill="white"])')).toHaveCount(n);
       else await expect(f.locator(".tomato")).toHaveCount(base + n);
+      async function verifyCells(result = false) {
+        let step = 0;
+        for (const [row, cells] of [base, n].entries()) {
+          const edges = result
+            ? await p
+                .locator(".solution .division.row" + row)
+                .evaluateAll((lines) =>
+                  lines.map(
+                    (line) => (line as SVGPathElement).getPointAtLength(0).x,
+                  ),
+                )
+            : await f
+                .locator(".marks")
+                .nth(row)
+                .evaluate((group) => {
+                  const bar = group.previousElementSibling as SVGRectElement;
+                  const start = bar.x.baseVal.value;
+                  return [
+                    start,
+                    ...Array.from(
+                      group.querySelectorAll("rect"),
+                      (line) =>
+                        line.x.baseVal.value + line.width.baseVal.value / 2,
+                    ),
+                    start + bar.width.baseVal.value,
+                  ];
+                });
+          expect(edges.length).toBe(cells + 1);
+          if (row === 0) step = (edges[cells] - edges[0]) / cells;
+          expect(step).toBeGreaterThan(0);
+          for (let j = 1; j <= cells; j++)
+            expect(edges[j] - edges[j - 1]).toBeCloseTo(step, 3);
+        }
+      }
+      await verifyCells();
       const grip = await f.locator(".grip").boundingBox();
       const goal = await f.locator(".goal-shadow").boundingBox();
       expect(grip!.width).toBeGreaterThanOrEqual(48);
@@ -728,6 +763,7 @@ test("compare tapes: counts, handle, idle guide and exact ratios", async ({
       await p.mouse.move(goal!.x + goal!.width, y, { steps: 3 });
       await p.mouse.up();
       await expect(f).toHaveAttribute("aria-valuenow", "40");
+      await verifyCells();
       await p.locator("#check").click();
       await expect(p.locator(".solution svg text")).toHaveText([
         id === "2-1" ? "うった" : "きょねん",
@@ -735,6 +771,7 @@ test("compare tapes: counts, handle, idle guide and exact ratios", async ({
         "1",
         value,
       ]);
+      await verifyCells(true);
       await p.locator("#next").click();
     }
   }

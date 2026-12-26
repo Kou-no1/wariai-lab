@@ -238,12 +238,20 @@ for (const m of list)
         );
       } else {
         expect(z.parts).toBe(
-          m.stage === 1
+          m.stage === 1 || s.compareTape
             ? s.baseTape
             : s.mode === "cut"
               ? s.label!.display.split(":").reduce((n, v) => n + Number(v), 0)
               : 10,
         );
+        if (s.compareTape)
+          for (const naming of [true, false]) {
+            const html = resultView(m, r, naming);
+            expect(html.match(/division row0/g)?.length).toBe(s.baseTape! + 1);
+            expect(html.match(/division row1/g)?.length).toBe(
+              s.compareTape + 1,
+            );
+          }
         if (m.stage === 1)
           for (const naming of [true, false]) {
             const html = resultView(m, r, naming);
