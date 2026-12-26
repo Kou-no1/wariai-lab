@@ -2,6 +2,15 @@ import { plain } from "./speech";
 import { Bridge, problems, mark } from "./word";
 import { wordView } from "./bridge";
 import "./bridge.css";
+import {
+  Practice,
+  practiceFor,
+  practiceProgress,
+  practiceView,
+} from "./practice";
+import "./practice.css";
+let practice: Practice | undefined;
+let practiced: string[] = [];
 let bridge: Bridge | undefined;
 let solved: string[] = [];
 import { increment, quantize, initial, step, scene } from "./play";
@@ -24,6 +33,7 @@ try {
     cleared = list.filter((x) => p.done.includes(x.id)).map((x) => x.id);
   if (Array.isArray(p.words))
     solved = problems.filter((x) => p.words.includes(x.id)).map((x) => x.id);
+  practiced = practiceProgress(p.practice);
   ruby = p.ruby !== false;
   sound = p.sound !== false;
 } catch {
@@ -34,7 +44,13 @@ function save() {
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ done: cleared, words: solved, ruby, sound }),
+        JSON.stringify({
+          done: cleared,
+          words: solved,
+          ruby,
+          sound,
+          ...(practiced.length ? { practice: practiced } : {}),
+        }),
       );
     } catch {
       failed = true;
@@ -114,7 +130,7 @@ const controls = () =>
   btn("mute", "mute", `aria-pressed="${sound}"`) +
   (window.speechSynthesis ? btn("read") : "");
 function top() {
-  return `<div class="mascot">${seed}</div><h1>${label("brand")}</h1><p>${label("catch")}</p><section>${btn("pour", "pour", "", svg(cup(q(3, 5), 99, 122, 162)))}${btn("stretch", "stretch", cleared.length ? "" : 'class="glow"', svg(tape(4, 34, 10, "#45bba9") + tape(8, 130, 10, "#ffad52")))}</section><footer>${btn("adult", "adult", 'aria-description="' + word("gate").tts + '"')}</footer>`;
+  return `<div class="mascot">${seed}</div><h1>${label("brand")}</h1><p>${label("catch")}</p><section>${btn("pour", "pour", "", svg(cup(q(3, 5), 99, 122, 162)))}${btn("stretch", "stretch", cleared.length ? "" : 'class="glow"', svg(tape(4, 34, 10, "#45bba9") + tape(8, 130, 10, "#ffad52")))}</section><nav class="home-nav" aria-label="たねの ひろば">${btn("map")}</nav><footer>${btn("adult", "adult", 'aria-description="' + word("gate").tts + '"')}</footer>`;
 }
 import {
   actual,
@@ -163,14 +179,26 @@ function resetRound() {
   amounts = initial(data());
   state = ask() ? "PREDICT" : "IDLE";
 }
-function start(j: number, asWord = false) {
+function start(j: number, asWord = false, asPractice = false) {
+  const gardenReturn = j === -2 && i >= 0 ? i : -1;
   bridge = asWord && j >= 0 ? new Bridge(problems[j]) : undefined;
+  practice =
+    asPractice && j >= 0 ? new Practice(list[j].id, practiced) : undefined;
   i = j;
   round = bubbles = 0;
   adult = confirming = false;
   state = "IDLE";
   if (i >= 0) resetRound();
   render();
+  if (gardenReturn >= 0) {
+    const row = root.querySelector<HTMLElement>("#mission-" + gardenReturn);
+    row?.scrollIntoView({ block: "center", behavior: "instant" });
+    row?.querySelector("button")?.focus({ preventScroll: true });
+  }
+}
+function back() {
+  if (adult || i < 0) start(-1);
+  else start(-2);
 }
 const hand = (x: number, y: number, size: number) =>
   `<g aria-hidden="true" transform="translate(${x} ${y - 10}) scale(${size / 32})"><path d="M-6 14 -15 3Q-18-3-12-3L-7 1V-15Q-7-21-1-18L0-6Q4-9 6-5Q10-7 12-3Q17-4 16 3L13 14Z" fill="#ffda78" stroke="#193e4a" stroke-width="2" stroke-linejoin="round"/><path d="M0-5v5m6-4v5m6-3v5" stroke="#824932" stroke-width="1.5"/></g>`;
@@ -675,7 +703,7 @@ function garden() {
     list
       .map(
         (x, j) =>
-          `<div class="pair"><button id="go${j}">${x.id} ${label(x.titleKey)}<br>あそぶ ${cleared.includes(x.id) ? "✓" : ""}</button><button class="challenge" aria-label="${x.id} もんだい ${solved.includes(x.id) ? "クリア" : ""}" id="word-${j}">もんだい ${solved.includes(x.id) ? "✓" : ""}</button></div>`,
+          `<div class="pair" id="mission-${j}"><button id="go${j}">${x.id} ${label(x.titleKey)}<br>あそぶ ${cleared.includes(x.id) ? "✓" : ""}</button><button class="challenge" aria-label="${x.id} もんだい ${solved.includes(x.id) ? "クリア" : ""}" id="word-${j}">もんだい ${solved.includes(x.id) ? "✓" : ""}</button><button class="practice-entry" id="practice-${j}" aria-label="${x.id} れんしゅう ${practiceFor(x.id).filter((p) => practiced.includes(p.id)).length}/10">れんしゅう ${practiceFor(x.id).filter((p) => practiced.includes(p.id)).length}/10</button></div>`,
       )
       .join("") +
     "</div>"
@@ -734,16 +762,19 @@ function render() {
         ? garden()
         : i < 0
           ? top()
-          : bridge
-            ? `<header>${btn("home")}<b>${m().id}　もんだい</b>${controls()}</header>` +
-              wordView(bridge, ruby)
-            : game());
+          : practice
+            ? `<header>${btn("home")}<b>${m().id}　れんしゅう</b>${controls()}</header>` +
+              practiceView(practice, ruby)
+            : bridge
+              ? `<header>${btn("home")}<b>${m().id}　もんだい</b>${controls()}</header>` +
+                wordView(bridge, ruby)
+              : game());
   root
     .querySelectorAll<HTMLButtonElement>("button:not([aria-label])")
     .forEach((el) => el.setAttribute("aria-label", plain(el) || ""));
   root.dataset.state = state;
   describe();
-  if (!adult && i >= 0 && !bridge) {
+  if (!adult && i >= 0 && !bridge && !practice) {
     const r = data();
     const say = (selector: string, k?: Kid) => {
       if (k) root.querySelector(selector)?.setAttribute("aria-label", k.tts);
@@ -1000,7 +1031,7 @@ root.onkeydown = (e) => {
     }
   }
   if (id === "adult" && ["Enter", " "].includes(e.key) && !e.repeat) hold();
-  if (e.key === "Escape") start(-1);
+  if (e.key === "Escape") back();
 };
 for (const event of ["pointercancel", "blur", "pointerup", "keyup"])
   window.addEventListener(event, stop);
@@ -1012,9 +1043,34 @@ root.onclick = (e) => {
     id === "stretch" ||
     id === "pour" ||
     /^go\d+$/.test(id) ||
-    id.startsWith("word-")
+    id.startsWith("word-") ||
+    /^practice-\d+$/.test(id)
   )
     warmAudio();
+  if (/^practice-\d+$/.test(id)) {
+    start(Number(id.slice(9)), false, true);
+    return;
+  }
+  if (practice && id === "practice-reveal") {
+    practiced = mark(practiced, practice.reveal());
+    save();
+    render();
+    root
+      .querySelector(".practice-answer")
+      ?.scrollIntoView({ block: "nearest" });
+    root
+      .querySelector<HTMLElement>(".practice-answer h3")
+      ?.setAttribute("tabindex", "-1");
+    root
+      .querySelector<HTMLElement>(".practice-answer h3")
+      ?.focus({ preventScroll: true });
+    return;
+  }
+  if (practice && id === "practice-next") {
+    if (!practice.next()) return start(-2);
+    render();
+    return;
+  }
   if (id.startsWith("word-")) {
     start(Number(id.slice(5)), true);
     window.scrollTo(0, 0);
@@ -1090,6 +1146,7 @@ root.onclick = (e) => {
       return start(found < 0 ? list.findIndex((x) => x.play === id) : found);
     }
     case "home":
+      return back();
     case "end":
       return start(-1);
     case "mute":
@@ -1106,7 +1163,9 @@ root.onclick = (e) => {
         const u = new SpeechSynthesisUtterance(
           [
             ...root.querySelectorAll(
-              "h1,h2,.prompt,.feedback,.guide,.rack,output,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line),.prompt strong),.line,button:not(#read,#mute,#adult,.prompt button)",
+              practice
+                ? ".practice h2,.practice-question,.practice-row-head,.practice-labels,.practice-answer h3,.practice-answer .formula,.practice-answer li,.practice-check,.practice-wrong[open] p,.practice button"
+                : "h1,h2,.prompt,.feedback,.guide,.rack,output,.legend,.formula,.why,details[open] div,p,strong:not(:has(.line),.prompt strong),.line,button:not(#read,#mute,#adult,.prompt button)",
             ),
           ]
             .map(
@@ -1145,6 +1204,7 @@ root.onclick = (e) => {
         }
         cleared = [];
         solved = [];
+        practiced = [];
         ruby = sound = true;
         start(-1);
       }

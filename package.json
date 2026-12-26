@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
-    "audit": "node --import tsx scripts/audit-content.ts && node --import tsx scripts/audit-missions.ts && node --import tsx scripts/audit-word-problems.ts",
+    "audit": "node --import tsx scripts/audit-content.ts && node --import tsx scripts/audit-missions.ts && node --import tsx scripts/audit-word-problems.ts && node --import tsx scripts/audit-word-practice.ts",
     "test": "vitest run tests/unit.test.ts",
     "build": "vite build --base=./",
     "e2e": "playwright test"

@@ -305,7 +305,7 @@ export function wordView(b: Bridge, ruby: boolean) {
         .map((f) => "<div>別の式　" + f + "</div>")
         .join(
           "",
-        )}</details><button id="map">たねマップ</button> <button id="go${Number(p.id[2]) - 1 + 4 * (Number(p.id[0]) - 1)}">あそぶ</button>`;
+        )}</details><button id="map">たねの ひろば</button> <button id="go${Number(p.id[2]) - 1 + 4 * (Number(p.id[0]) - 1)}">あそぶ</button>`;
   }
   return `<article class="bridge step${s}"><div class="track">${[1, 2, 3, 4].map((n) => `<i class="${n <= s ? "active" : ""}"></i>`).join("")}</div><h2>${s < 5 ? s + " / 4　" : ""}${steps[s]}</h2><div class="prompt">${question}</div>${body}<div class="feedback" role="status">${b.message || (s <= 2 && b.placed.length < 3 ? (b.chosen < 0 ? "文の ことばを タップ" : "入れる わくを タップ") : "")}</div></article>`;
 }

@@ -633,3 +633,16 @@ article:has(#doses) #figure {
     display: inline;
   }
 }
+
+/* A separate entrance keeps both play cards one tap away. */
+.home-nav {
+  margin: 20px auto 0;
+}
+.home-nav #map {
+  margin: 0;
+  min-width: 65%;
+  background: #e4f4df;
+}
+.home-nav + footer {
+  margin-top: 22px;
+}

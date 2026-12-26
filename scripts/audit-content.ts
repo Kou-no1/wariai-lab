@@ -35,6 +35,9 @@ for (const [k, v] of Object.entries(c)) {
 }
 console.log("top", top);
 assert.equal(top, 33);
+// The new directory entrance has its own six-character budget.
+assert.equal(count(c.map.display), 6);
+console.log("top with garden navigation", top + count(c.map.display));
 assert.equal(new Set(ms.map((m) => m.id)).size, ms.length);
 for (const m of ms) {
   for (const k of [m.titleKey, m.name, m.hint, m.real])

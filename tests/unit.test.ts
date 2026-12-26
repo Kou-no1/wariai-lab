@@ -379,3 +379,119 @@ it("ruby speech fallback drops readings and preserves the original DOM", async (
     await browser.close();
   }
 }, 15000);
+
+import {
+  Practice,
+  practiceFor,
+  practiceProgress,
+  practiceProblems,
+  practiceGeometry,
+  shownRate,
+  shownLabel,
+  practiceView,
+} from "../src/practice";
+import { solve as solvePractice } from "../src/word";
+it("practice bank has 20 missions with 10 unique problems, exact answers and wrong calculations", () => {
+  expect(practiceProblems).toHaveLength(200);
+  expect(new Set(practiceProblems.map((x) => x.id)).size).toBe(200);
+  for (let a = 1; a <= 5; a++)
+    for (let b = 1; b <= 4; b++) {
+      const mission = a + "-" + b,
+        questions = practiceFor(mission);
+      expect(questions.map((p) => p.id)).toEqual(
+        Array.from(
+          { length: 10 },
+          (_, i) => mission + "-" + String(i + 1).padStart(2, "0"),
+        ),
+      );
+      for (const p of questions) {
+        for (const f of [p.formula, ...p.equivalentFormulas])
+          expect(solvePractice(f), p.id + " " + f).toEqual(R.parse(p.answer));
+        for (const w of p.wrong) {
+          expect(solvePractice(w.formula), p.id).toEqual(R.parse(w.value));
+          expect(solvePractice(w.formula)).not.toEqual(R.parse(p.answer));
+        }
+      }
+    }
+});
+it("practice session reveal, next, resume, repeat and sanitize progress", () => {
+  const ids = practiceFor("1-1").map((p) => p.id);
+  const a = new Practice("1-1", []);
+  expect(a.next()).toBe(false);
+  for (const id of ids) {
+    expect(a.revealed).toBe(false);
+    expect(a.reveal()).toBe(id);
+    expect(a.next()).toBe(id !== ids[9]);
+  }
+  expect(new Practice("1-1", ids.slice(0, 3)).index).toBe(3);
+  expect(new Practice("1-1", ids).index).toBe(0);
+  expect(practiceProgress([ids[0], ids[0], "bogus", 123])).toEqual([ids[0]]);
+  expect(practiceProgress(null)).toEqual([]);
+});
+it("practice geometry uses a shared unit and reference, and hides all ask text", () => {
+  for (const p of practiceProblems) {
+    const d = p.diagram,
+      g = practiceGeometry(d);
+    for (const [i, row] of d.rows.entries()) {
+      const geo = g.rows[i];
+      expect(geo.segments.reduce((s, x) => s.add(x.width), q(0))).toEqual(
+        geo.total.div(g.max),
+      );
+      if (i === d.baseRow) expect(g.base).toEqual(geo.total.div(g.max));
+      for (const [j, x] of geo.divisions.entries())
+        expect(x).toEqual(g.cell.mul(q(j + 1)));
+      for (const s of row.segments) {
+        expect(shownLabel(s, false)).toBe(s.kind === "ask" ? "？" : s.label);
+        expect(shownLabel(s, true)).toBe(s.label);
+      }
+      if (row.rate.endsWith("|ask")) {
+        expect(shownRate(row.rate, false)).toBe("？");
+        expect(shownRate(row.rate, true)).toBe(row.rate.slice(0, -4));
+      }
+    }
+    const session = new Practice(p.mission, []);
+    session.index = session.questions.indexOf(p);
+    expect(practiceView(session, true)).not.toContain(
+      'class="practice-answer"',
+    );
+    session.reveal();
+    expect(practiceView(session, true)).toContain('class="practice-answer"');
+  }
+  const g = practiceGeometry({
+    cell: 1,
+    baseRow: 0,
+    rows: [
+      {
+        name: "a",
+        rate: "1",
+        segments: [{ len: 20, label: "20", kind: "known" }],
+      },
+      {
+        name: "b",
+        rate: "2",
+        segments: [{ len: 40, label: "40", kind: "ask" }],
+      },
+    ],
+  });
+  expect(g.rows[0].divisions).toHaveLength(19);
+  expect(g.rows[1].divisions).toHaveLength(0);
+  expect(g.base).toEqual(q(1, 2));
+});
+
+it("practice thirds do not create a duplicate line at a tape endpoint", () => {
+  const g = practiceGeometry(practiceFor("1-4")[2].diagram);
+  expect(g.rows[0].divisions).toHaveLength(2);
+  expect(g.rows[1].divisions).toHaveLength(0);
+});
+
+it("3-4 hides the final rate of all ten practice questions until reveal", () => {
+  const questions = practiceFor("3-4");
+  expect(questions).toHaveLength(10);
+  for (const p of questions) {
+    expect(p.diagram.rows).toHaveLength(3);
+    const rate = p.diagram.rows[2].rate;
+    expect(rate).toMatch(/^\d+(?:\.\d+)?\|ask$/);
+    expect(shownRate(rate, false)).toBe("？");
+    expect(shownRate(rate, true)).toBe(rate.slice(0, -4));
+  }
+});

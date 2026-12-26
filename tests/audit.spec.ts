@@ -368,6 +368,8 @@ test("visual feedback and adult guidance", async ({ page: p }) => {
     await p.click("#retry");
   }
   await p.click("#home");
+  await expect(p.locator(".pots")).toBeVisible();
+  await p.click("#home");
   await p.focus("#adult");
   await p.keyboard.down("Space");
   await p.waitForTimeout(2100);
@@ -639,6 +641,8 @@ test("word progress persists apart from play and resets", async ({
     );
   expect(await read()).toMatchObject({ words: ["3-2"], done: [] });
   await p.click("#home");
+  await expect(p.locator(".pots")).toBeVisible();
+  await p.click("#home");
   await p.focus("#adult");
   await p.keyboard.down("Space");
   await p.waitForTimeout(2100);
@@ -871,4 +875,275 @@ test("audio unavailable or blocked still allows playing", async ({ page }) => {
     await expect(f).not.toHaveAttribute("aria-valuenow", before!);
   }
   expect(errors).toEqual([]);
+});
+
+test("garden is the direct directory and back restores the last mission", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#map")).toHaveAccessibleName("たねの ひろば");
+  await page.click("#map");
+  await expect(
+    page.getByRole("heading", { name: "たねの ひろば" }),
+  ).toBeVisible();
+  await page.click("#go19");
+  await expect(page.locator("header b")).toContainText("5-4");
+  await page.click("#home");
+  await expect(page.locator("#mission-19")).toBeInViewport();
+  await expect(page.locator("#go19")).toBeFocused();
+  await page.click("#word-18");
+  await expect(page.locator(".step1")).toBeVisible();
+  await page.click("#home");
+  await expect(page.locator("#mission-18")).toBeInViewport();
+  await expect(page.locator("#go18")).toBeFocused();
+  await page.click("#home");
+  await expect(page.locator("#stretch")).toBeVisible();
+  await page.click("#stretch");
+  await expect(page.locator("header b")).toContainText("1-1");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mission-0")).toBeInViewport();
+  await page.click("#home");
+  await page.click("#pour");
+  await expect(page.locator("header b")).toContainText("1-3");
+});
+
+import practiceBank from "../src/content/word-practice.json" with { type: "json" };
+test("practice: all 200 questions reveal and finish with shared tape geometry", async ({
+  page: p,
+}, info) => {
+  test.setTimeout(180000);
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  p.on("request", (r) => {
+    if (!r.url().startsWith(info.project.use.baseURL!)) errors.push(r.url());
+  });
+  await p.goto("/");
+  await p.click("#map");
+  await expect(p.locator(".practice-entry")).toHaveCount(20);
+  // Actual pointer activation is exercised for each visible control in representative routes below.
+  const click = (id: string) =>
+    p.locator("#" + id).evaluate((el) => (el as HTMLElement).click());
+  for (const [i, m] of ms.entries()) {
+    await click("practice-" + i);
+    const questions = practiceBank.filter((x) => x.mission === m.id);
+    for (const problem of questions) {
+      await expect(p.locator("article.practice")).toHaveAttribute(
+        "data-practice-id",
+        problem.id,
+      );
+      const audit = async (reveal: boolean) => {
+        const issues = await p.evaluate(
+          ({ diagram, reveal }) => {
+            const errors: string[] = [];
+            if (document.documentElement.scrollWidth > innerWidth)
+              errors.push("horizontal overflow");
+            const rows = [...document.querySelectorAll(".practice-row")];
+            const totals = diagram.rows.map((r) =>
+              r.segments.reduce((n, s) => n + s.len, 0),
+            );
+            const max = Math.max(...totals);
+            rows.forEach((r, i) => {
+              const rects = [
+                ...r.querySelectorAll<SVGRectElement>("rect[data-kind]"),
+              ];
+              let x = 0;
+              rects.forEach((el, j) => {
+                const s = diagram.rows[i].segments[j];
+                if (
+                  Math.abs(Number(el.getAttribute("x")) - (x / max) * 1000) >
+                    1e-8 ||
+                  Math.abs(
+                    Number(el.getAttribute("width")) - (s.len / max) * 1000,
+                  ) > 1e-8
+                )
+                  errors.push("scale");
+                x += s.len;
+              });
+              const count = totals[i] / diagram.cell;
+              const lines = [...r.querySelectorAll(".practice-cell")];
+              if (
+                lines.length !==
+                (count > 20 + 1e-10 ? 0 : Math.ceil(count - 1e-10) - 1)
+              )
+                errors.push("cells");
+              lines.forEach((el, j) => {
+                if (
+                  Math.abs(
+                    Number(el.getAttribute("x1")) -
+                      (((j + 1) * diagram.cell) / max) * 1000,
+                  ) > 1e-8
+                )
+                  errors.push("cell width");
+              });
+              const base = Number(
+                r.querySelector(".practice-base")?.getAttribute("x1"),
+              );
+              if (
+                Math.abs(base - (totals[diagram.baseRow] / max) * 1000) > 1e-8
+              )
+                errors.push("base");
+              const labels = [...r.querySelectorAll(".practice-segment")].map(
+                (el) => el.textContent,
+              );
+              const want = diagram.rows[i].segments
+                .map((s) => (s.kind === "ask" && !reveal ? "？" : s.label))
+                .filter(Boolean);
+              if (JSON.stringify(labels) !== JSON.stringify(want))
+                errors.push("labels");
+              const rate = diagram.rows[i].rate;
+              const expected = rate.endsWith("|ask")
+                ? reveal
+                  ? rate.slice(0, -4)
+                  : "？"
+                : rate;
+              if (
+                (r.querySelector(".practice-rate")?.textContent ?? "") !==
+                expected
+              )
+                errors.push("rate");
+              const boxes = [
+                ...r.querySelectorAll(
+                  ".practice-segment,.practice-row-head > span",
+                ),
+              ].map((e) => e.getBoundingClientRect());
+              for (const [j, a] of boxes.entries()) {
+                if (a.left < 0 || a.right > innerWidth + 0.5)
+                  errors.push("label outside");
+                for (const b of boxes.slice(j + 1))
+                  if (
+                    a.left < b.right - 0.5 &&
+                    a.right > b.left + 0.5 &&
+                    a.top < b.bottom - 0.5 &&
+                    a.bottom > b.top + 0.5
+                  )
+                    errors.push("label overlap");
+              }
+            });
+            for (const el of document.querySelectorAll(
+              "header,header button,.practice button,.practice-question,.practice-answer,.practice-wrong",
+            )) {
+              const r = el.getBoundingClientRect();
+              if (r.left < -0.5 || r.right > innerWidth + 0.5)
+                errors.push("element outside");
+              if (el.matches("button") && (r.width < 44 || r.height < 44))
+                errors.push("tap size");
+            }
+            return errors;
+          },
+          { diagram: problem.diagram, reveal },
+        );
+        expect(issues, problem.id).toEqual([]);
+      };
+      await audit(false);
+      await expect(p.locator(".practice-answer")).toHaveCount(0);
+      if (m.id === "3-4") {
+        expect(problem.diagram.rows[2].rate).toMatch(/^\d+(?:\.\d+)?\|ask$/);
+        await expect(
+          p.locator(".practice-row").nth(2).locator(".practice-rate"),
+        ).toHaveText("？");
+      }
+      await click("practice-reveal");
+      if (m.id === "3-4") {
+        await expect(
+          p.locator(".practice-row").nth(2).locator(".practice-rate"),
+        ).toHaveText(problem.diagram.rows[2].rate.slice(0, -4));
+      }
+      await expect(p.locator(".practice-answer output")).toContainText(
+        problem.answer,
+      );
+      await expect(p.locator(".practice-answer .formula")).toHaveText(
+        problem.formula,
+      );
+      await expect(p.locator(".practice-wrong")).not.toHaveAttribute(
+        "open",
+        "",
+      );
+      await audit(true);
+      await click("practice-next");
+    }
+    await expect(p.locator(".pots")).toBeVisible();
+    await expect(p.locator("#mission-" + i)).toBeInViewport();
+    await expect(p.locator("#practice-" + i)).toContainText("10/10");
+  }
+  const done = await p.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("manabitane:wariai-lab:v1")!).practice,
+  );
+  expect(done).toEqual(practiceBank.map((p) => p.id));
+  expect(errors).toEqual([]);
+});
+
+test("practice: direct taps, read/reveal, back, resume, persistence and reset", async ({
+  page: p,
+}, info) => {
+  await p.goto("/");
+  await p.evaluate(() =>
+    localStorage.setItem(
+      "manabitane:wariai-lab:v1",
+      JSON.stringify({
+        done: ["1-1"],
+        words: ["2-1"],
+        ruby: false,
+        sound: false,
+      }),
+    ),
+  );
+  await p.reload();
+  await p.click("#map");
+  for (const i of [0, 7, 11, 18]) {
+    await p.click("#practice-" + i);
+    await expect(p.locator(".practice h2")).toContainText("1 / 10");
+    if (info.project.name === "phone" && process.env.CAPTURE !== "0") {
+      await p.screenshot({
+        path: "shots/practice-" + ms[i].id + "-question.png",
+      });
+    }
+    await p.click("#practice-reveal");
+    await expect(p.locator(".practice-answer")).toBeVisible();
+    await p.locator(".practice-wrong summary").click();
+    await expect(p.locator(".practice-wrong")).toHaveAttribute("open", "");
+    await p.locator(".practice-wrong summary").click();
+    if (info.project.name === "phone" && process.env.CAPTURE !== "0") {
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.screenshot({
+        path: "shots/practice-" + ms[i].id + "-answer.png",
+      });
+    }
+    await p.click("#home");
+    await expect(p.locator("#mission-" + i)).toBeInViewport();
+    await expect(p.locator("#practice-" + i)).toContainText("1/10");
+    await p.click("#practice-" + i);
+    await expect(p.locator(".practice h2")).toContainText("2 / 10");
+    await p.keyboard.press("Escape");
+    await expect(p.locator("#mission-" + i)).toBeInViewport();
+  }
+  await p.reload();
+  await p.click("#map");
+  await expect(p.locator("#practice-18")).toContainText("1/10");
+  await p.click("#practice-18");
+  await expect(p.locator(".practice h2")).toContainText("2 / 10");
+  const saved = await p.evaluate(() =>
+    JSON.parse(localStorage.getItem("manabitane:wariai-lab:v1")!),
+  );
+  expect(saved).toMatchObject({
+    done: ["1-1"],
+    words: ["2-1"],
+    ruby: false,
+    sound: false,
+    practice: ["1-1-01", "2-4-01", "3-4-01", "5-3-01"],
+  });
+  await p.click("#home");
+  await p.click("#home");
+  await p.focus("#adult");
+  await p.keyboard.down("Space");
+  await p.waitForTimeout(2100);
+  await p.keyboard.up("Space");
+  await p.click("#reset");
+  await p.click("#confirm");
+  expect(
+    await p.evaluate(() => localStorage.getItem("manabitane:wariai-lab:v1")),
+  ).toBeNull();
 });
